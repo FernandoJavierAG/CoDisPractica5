@@ -13,40 +13,54 @@ public class VentanaChat extends JFrame {
     JTextField campoMensaje;
     JButton botonEnvio;
 
-    public VentanaChat(MessageHandlerInterface interlocutor) {
+    public VentanaChat(MessageHandlerInterface interlocutor, String nombreInterlocutor) throws RemoteException {
         this.interlocutor = interlocutor;
 
         //Se inicializan las características generales de la ventana
-        setTitle("Conversación con "+interlocutor);
+        setTitle("Conversación con "+nombreInterlocutor);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
+        setPreferredSize(new Dimension(300,600));
         getContentPane().setLayout(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
 
         //Configuraciones globales de anchura y espaciado
         c.insets = new Insets(5,10,5,10);
-        c.fill=GridBagConstraints.HORIZONTAL;
-
+        c.fill=GridBagConstraints.BOTH;
+        
         //El panel de mensajes ocupa dos filas y tres columnas
         panelMensajesRecibidos = new JTextPane();
+        panelMensajesRecibidos.setEditable(false);
         c.gridx = 0;
         c.gridy = 0;
         c.gridheight = 2;
         c.gridwidth = 3;
-        add(panelMensajesRecibidos,c);
-
+        c.weightx = 1;
+        c.weighty = 1;
+        c.anchor = GridBagConstraints.PAGE_START;
+        JPanel panel1 = new JPanel();
+        panel1.setLayout(new BorderLayout());
+        panel1.add(panelMensajesRecibidos);
+        add(panel1,c);
+        
         //Debajo se encuentran el campo de mensaje y el botón de envío
+        c.fill=GridBagConstraints.HORIZONTAL;
+        c.anchor=GridBagConstraints.CENTER;
         campoMensaje = new JTextField();
         c.gridx = 0;
-        c.gridy = 4;
+        c.gridy = 2;
         c.gridheight = 1;
         c.gridwidth = 2;
+        c.weightx = 0.01;
+        c.weighty = 0.01;
         add(campoMensaje,c);
         botonEnvio = new JButton();
-        c.gridx = 3;
-        c.gridy = 4;
+        botonEnvio.setText("Enviar");
+        c.gridx = 2;
+        c.gridy = 2;
         c.gridheight = 1;
         c.gridwidth = 1;
+        c.weightx = 0;
         botonEnvio.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 JOptionPane.showMessageDialog(null,
@@ -54,9 +68,9 @@ public class VentanaChat extends JFrame {
                 enviarMensaje(campoMensaje.getText());
             }
         });
-
+        add(botonEnvio,c);
+        
         pack();
-        setResizable(false);
         setVisible(true);
     }
 

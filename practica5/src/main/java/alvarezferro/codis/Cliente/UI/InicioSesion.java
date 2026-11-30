@@ -10,6 +10,7 @@ import alvarezferro.codis.API.SignUpHandlerInterface;
 import alvarezferro.codis.API.Excepciones.AuthException;
 import alvarezferro.codis.API.Excepciones.ServerException;
 import alvarezferro.codis.Cliente.CallbackHandler;
+import alvarezferro.codis.Cliente.Cliente;
 
 public class InicioSesion extends JDialog {
     SignUpHandlerInterface servidor;
@@ -78,7 +79,9 @@ public class InicioSesion extends JDialog {
             public void actionPerformed(ActionEvent e) {
                 JOptionPane.showMessageDialog(null,
                 "Si ves esto, todo va bien");
+                setVisible(false);
                 new VentanaRegistro(servidor);
+                setVisible(true);
             }
         });
         add(botonRegistro,c);
@@ -102,6 +105,8 @@ public class InicioSesion extends JDialog {
         }
         try {
             servidor.conectarCliente(userName, password, cliente);            
+            Cliente.setUsuario(userName);
+            Cliente.setContrasena(password);
             cliente.setVentanaPrincipal(new VentanaPrincipal(servidor, cliente));
             this.dispose();
         }  catch (RemoteException | ServerException err) {

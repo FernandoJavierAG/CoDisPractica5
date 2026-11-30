@@ -22,6 +22,7 @@ import alvarezferro.codis.API.Excepciones.AuthException;
 import alvarezferro.codis.API.Excepciones.ForbiddenActionException;
 import alvarezferro.codis.API.Excepciones.ServerException;
 import alvarezferro.codis.Cliente.UI.InicioSesion;
+import alvarezferro.codis.Cliente.UI.VentanaChat;
 import alvarezferro.codis.Cliente.UI.VentanaPrincipal;
 
 public class Cliente {
@@ -36,7 +37,11 @@ public class Cliente {
 
     public static void main(String[] args) {
 
-        new InicioSesion(null);
+        /*
+        //new InicioSesion(null);
+        try {
+            new VentanaChat(new MessageHandler("Pedro"));
+        } catch (RemoteException err) {}
 
         try {
             logWriter = new FileWriter("log.txt");
@@ -46,6 +51,7 @@ public class Cliente {
                 "\t"+err.getMessage()
             );
         }
+        */
 
         Registry registroRMI;
         try {
@@ -77,6 +83,8 @@ public class Cliente {
         }
 
         amigos = new HashMap<>();
+
+        new InicioSesion(servidor);
 
         Scanner entrada = new Scanner(System.in);
 
@@ -136,9 +144,6 @@ public class Cliente {
             System.out.println("Error al enviar mensaje.\n\t"+err.getMessage());
         }
 
-
-        
-        //new InicioSesion(servidor);
     }
 
     public static void addAmigo(Usuario amigo) {

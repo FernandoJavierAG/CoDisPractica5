@@ -34,6 +34,7 @@ public class VentanaPrincipal extends JFrame {
         setLocationRelativeTo(null);
         getContentPane().setLayout(new GridBagLayout());
 
+        amigosEnLinea = new ArrayList<>();
         for(String amigo : Cliente.getAmigos()) {
             JButton botonInicioChat = new JButton();
             botonInicioChat.setText(amigo);
@@ -74,7 +75,7 @@ public class VentanaPrincipal extends JFrame {
         disponerChats();
 
         pack();
-        setResizable(false);
+        //setResizable(false);
         setVisible(true);
     }
 
@@ -93,7 +94,7 @@ public class VentanaPrincipal extends JFrame {
     private void iniciarChat(String interlocutor) {
         try {
             MessageHandlerInterface chat = servidor.iniciarChat(Cliente.getUsuario(), Cliente.getContrasena(), interlocutor);
-            new VentanaChat(chat);
+            new VentanaChat(chat,interlocutor);
         } catch (RemoteException | ServerException err) {
             System.out.println("Error al solicitar un chat con "+interlocutor+".\n\t"+err.getMessage());
             return;
@@ -118,6 +119,7 @@ public class VentanaPrincipal extends JFrame {
                 }
             });
         amigosEnLinea.add(botonInicioChat);
+        disponerChats();
     }
 
     public void removeAmigoEnLinea(String amigo) {
@@ -134,13 +136,15 @@ public class VentanaPrincipal extends JFrame {
         c.insets = new Insets(5,10,5,10);
         c.fill = GridBagConstraints.HORIZONTAL;
 
-        c.gridx = -1;
-        c.gridy = -1;
+        c.gridx = 0;
+        c.gridy = 0;
         for(JButton botonInicioChat : amigosEnLinea) {
-            c.gridy++; c.gridy%=5;
-            if(c.gridy == 0)
-                c.gridx++;
             add(botonInicioChat, c);
+            c.gridy++;
+            if(c.gridy == 5) {
+                c.gridx++;
+                c.gridy = 0;
+            }
         }
         altoVentana = c.gridy+3;
         anchoVentana = c.gridx;
@@ -151,10 +155,12 @@ public class VentanaPrincipal extends JFrame {
         c.gridy++;
         add(ultimasConexiones,c);
         c.gridy++;
-        add(ultimasDesconexiones);
+        add(ultimasDesconexiones,c);
         c.gridy++;
         add(botonConsultarSolicitudes,c);
-        c.gridx = anchoVentana;
+        c.gridx = anchoVentana+1;
         add(botonModificarContrasena,c);
+
+        pack();
     }
 }
