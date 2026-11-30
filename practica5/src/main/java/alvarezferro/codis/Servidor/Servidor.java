@@ -8,24 +8,15 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.SQLException;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Scanner;
 import java.util.Set;
 
-import javax.swing.JOptionPane;
-
-import alvarezferro.codis.Cliente.Cliente;
 import alvarezferro.codis.Servidor.BBDD.FachadaBaseDatos;
-import alvarezferro.codis.API.CallbackHandlerInterface;
-import alvarezferro.codis.API.MessageHandlerInterface;
 import alvarezferro.codis.API.Red;
-import alvarezferro.codis.API.SignUpHandlerInterface;
 import alvarezferro.codis.API.Usuario;
-import alvarezferro.codis.API.Excepciones.AuthException;
-import alvarezferro.codis.API.Excepciones.ForbiddenActionException;
 import alvarezferro.codis.API.Excepciones.ServerException;
 
 public class Servidor {

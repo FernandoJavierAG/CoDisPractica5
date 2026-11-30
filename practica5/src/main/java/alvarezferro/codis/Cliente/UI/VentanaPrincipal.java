@@ -5,6 +5,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 import alvarezferro.codis.API.CallbackHandlerInterface;
 import alvarezferro.codis.API.MessageHandlerInterface;
@@ -15,9 +16,12 @@ import alvarezferro.codis.API.Excepciones.ServerException;
 import alvarezferro.codis.Cliente.Cliente;
 
 public class VentanaPrincipal extends JFrame {
-    SignUpHandlerInterface servidor;
-    CallbackHandlerInterface cliente;
+    SignUpHandlerInterface servidor; CallbackHandlerInterface cliente;
+
     ArrayList<JButton> amigosEnLinea;
+
+    HashMap<String, VentanaChat> chatsAbiertos;
+
     JLabel ultimasConexiones,ultimasDesconexiones;
     JButton botonModificarContrasena,botonConsultarSolicitudes;
     int altoVentana,anchoVentana;
@@ -48,6 +52,8 @@ public class VentanaPrincipal extends JFrame {
             });
             amigosEnLinea.add(botonInicioChat);
         }
+
+        chatsAbiertos = new HashMap<>();
 
         ultimasConexiones = new JLabel();
         ultimasConexiones.setText("Últimos amigos en conectarse: ");
@@ -96,7 +102,7 @@ public class VentanaPrincipal extends JFrame {
     private void iniciarChat(String interlocutor) {
         try {
             MessageHandlerInterface chat = servidor.iniciarChat(Cliente.getUsuario(), Cliente.getContrasena(), interlocutor);
-            new VentanaChat(chat,interlocutor);
+            chatsAbiertos.put(interlocutor, new VentanaChat(chat,interlocutor));
         } catch (RemoteException | ServerException err) {
             System.out.println("Error al solicitar un chat con "+interlocutor+".\n\t"+err.getMessage());
             return;
@@ -107,6 +113,12 @@ public class VentanaPrincipal extends JFrame {
             System.out.println("Accion no permitida:\n\t"+err.getMessage());
             return;
         }
+    }
+
+    public void recibirMensaje(String interlocutor, String mensaje)  {
+        VentanaChat ventanaInterlocutor = chatsAbiertos.get(interlocutor);
+        if(ventanaInterlocutor != null)
+            ventanaInterlocutor.recibirMensaje(mensaje);
     }
 
     public void addAmigoEnLinea(String amigo) {
