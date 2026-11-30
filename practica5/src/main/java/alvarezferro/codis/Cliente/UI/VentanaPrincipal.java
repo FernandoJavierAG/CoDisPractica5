@@ -1,17 +1,81 @@
 package alvarezferro.codis.Cliente.UI;
 
-import alvarezferro.codis.API.CallbackHandlerInterface;
-import alvarezferro.codis.API.SignUpHandlerInterface;
-import alvarezferro.codis.API.Usuario;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.rmi.RemoteException;
+import java.util.ArrayList;
 
-public class VentanaPrincipal {
+import alvarezferro.codis.API.CallbackHandlerInterface;
+import alvarezferro.codis.API.MessageHandlerInterface;
+import alvarezferro.codis.API.SignUpHandlerInterface;
+import alvarezferro.codis.API.Excepciones.AuthException;
+import alvarezferro.codis.API.Excepciones.ForbiddenActionException;
+import alvarezferro.codis.API.Excepciones.ServerException;
+import alvarezferro.codis.Cliente.Cliente;
+
+public class VentanaPrincipal extends JFrame {
     SignUpHandlerInterface servidor;
     CallbackHandlerInterface cliente;
+    ArrayList<JButton> amigosEnLinea;
+    JLabel ultimasConexiones,ultimasDesconexiones;
+    JButton botonModificarContrasena,botonConsultarSolicitudes;
+    int altoVentana,anchoVentana;
 
 
     public VentanaPrincipal(SignUpHandlerInterface servidor, CallbackHandlerInterface cliente) {
         this.servidor = servidor;
         this.cliente = cliente;
+        Cliente.setVentanaPrincipal(this);
+
+        //Se inicializan las características generales de la ventana
+        setTitle("Ventana principal");
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
+        getContentPane().setLayout(new GridBagLayout());
+
+        for(String amigo : Cliente.getAmigos()) {
+            JButton botonInicioChat = new JButton();
+            botonInicioChat.setText(amigo);
+            botonInicioChat.addActionListener(new ActionListener() {
+                public void actionPerformed(ActionEvent e) {
+                    JOptionPane.showMessageDialog(null,
+                    "Si ves esto, todo va bien");
+                    JButton botonPulsado = (JButton) e.getSource();
+                    iniciarChat(botonPulsado.getText());
+                }
+            });
+            amigosEnLinea.add(botonInicioChat);
+        }
+
+        ultimasConexiones = new JLabel();
+        ultimasConexiones.setText("Últimos amigos en conectarse: ");
+        ultimasDesconexiones = new JLabel();
+        ultimasDesconexiones.setText("Últimos amigos en desconectarse: ");
+
+        botonModificarContrasena = new JButton();
+        botonModificarContrasena.setText("Modificar contrasena");
+        botonModificarContrasena.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                JOptionPane.showMessageDialog(null,
+                "Si ves esto, todo va bien");
+            }
+        });
+
+        botonConsultarSolicitudes = new JButton();
+        botonConsultarSolicitudes.setText("Consultar solicitudes de amistad");
+        botonConsultarSolicitudes.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                JOptionPane.showMessageDialog(null,
+                "Si ves esto, todo va bien");
+            }
+        });
+
+        disponerChats();
+
+        pack();
+        setResizable(false);
+        setVisible(true);
     }
 
     public void notificarInicioSesion(String amigo) {
@@ -24,5 +88,73 @@ public class VentanaPrincipal {
 
     public void mostrarMensaje(String remitente, String mensaje) {
         System.out.println("["+remitente+"] : "+mensaje);
+    }
+
+    private void iniciarChat(String interlocutor) {
+        try {
+            MessageHandlerInterface chat = servidor.iniciarChat(Cliente.getUsuario(), Cliente.getContrasena(), interlocutor);
+            new VentanaChat(chat);
+        } catch (RemoteException | ServerException err) {
+            System.out.println("Error al solicitar un chat con "+interlocutor+".\n\t"+err.getMessage());
+            return;
+        } catch (AuthException err) {
+            System.out.println("Error de autenticacion:\n\t"+err.getMessage());
+            return;
+        } catch (ForbiddenActionException err) {
+            System.out.println("Accion no permitida:\n\t"+err.getMessage());
+            return;
+        }
+    }
+
+    public void addAmigoEnLinea(String amigo) {
+        JButton botonInicioChat = new JButton();
+        botonInicioChat.setText(amigo);
+        botonInicioChat.addActionListener(new ActionListener() {
+                public void actionPerformed(ActionEvent e) {
+                    JOptionPane.showMessageDialog(null,
+                    "Si ves esto, todo va bien");
+                    JButton botonPulsado = (JButton) e.getSource();
+                    iniciarChat(botonPulsado.getText());
+                }
+            });
+        amigosEnLinea.add(botonInicioChat);
+    }
+
+    public void removeAmigoEnLinea(String amigo) {
+        for(JButton botonInicioChat : amigosEnLinea) {
+            if(botonInicioChat.getText().equals(amigo))
+                amigosEnLinea.remove(botonInicioChat);
+        }
+    }
+
+    public void disponerChats() {
+        GridBagConstraints c = new GridBagConstraints();
+        
+        //Configuraciones globales de anchura y espaciado
+        c.insets = new Insets(5,10,5,10);
+        c.fill = GridBagConstraints.HORIZONTAL;
+
+        c.gridx = -1;
+        c.gridy = -1;
+        for(JButton botonInicioChat : amigosEnLinea) {
+            c.gridy++; c.gridy%=5;
+            if(c.gridy == 0)
+                c.gridx++;
+            add(botonInicioChat, c);
+        }
+        altoVentana = c.gridy+3;
+        anchoVentana = c.gridx;
+
+        c.fill = GridBagConstraints.NONE;
+        c.gridx = 0;
+
+        c.gridy++;
+        add(ultimasConexiones,c);
+        c.gridy++;
+        add(ultimasDesconexiones);
+        c.gridy++;
+        add(botonConsultarSolicitudes,c);
+        c.gridx = anchoVentana;
+        add(botonModificarContrasena,c);
     }
 }

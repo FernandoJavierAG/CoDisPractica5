@@ -22,12 +22,16 @@ public class CallbackHandler extends UnicastRemoteObject implements CallbackHand
 
     public void notificarInicioSesion(Usuario usuario) {
         Cliente.addAmigo(usuario);
+        ventanaPrincipal.addAmigoEnLinea(usuario.getUserName());
+        ventanaPrincipal.disponerChats();
         
         //ventanaPrincipal.notificarInicioSesion(usuario.getUserName());   
     }
 
     public void notificarCierreSesion(String usuario) {
         Cliente.removeAmigo(usuario);
+        ventanaPrincipal.removeAmigoEnLinea(usuario);
+        ventanaPrincipal.disponerChats();
 
         //ventanaPrincipal.notificarCierreSesion(usuario);
     }

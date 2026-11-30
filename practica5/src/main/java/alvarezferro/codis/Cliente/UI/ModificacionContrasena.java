@@ -1,0 +1,96 @@
+package alvarezferro.codis.Cliente.UI;
+
+import java.rmi.RemoteException;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+import alvarezferro.codis.API.SignUpHandlerInterface;
+import alvarezferro.codis.API.Excepciones.AuthException;
+import alvarezferro.codis.API.Excepciones.ServerException;
+import alvarezferro.codis.Cliente.Cliente;
+
+public class ModificacionContrasena extends JDialog {
+    SignUpHandlerInterface servidor;
+    JLabel etiquetaContrasenaAntigua,etiquetaNuevaContrasena;
+    JTextField campoContrasenaAntigua,campoNuevaContrasena;
+    JButton botonConfirmacion;
+
+
+    public ModificacionContrasena(SignUpHandlerInterface servidor) {
+        super((JFrame) null, true);
+
+        this.servidor = servidor;
+        //Se inicializan las características generales de la ventana
+        setTitle("Modificación de contraseña");
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
+        getContentPane().setLayout(new GridBagLayout());
+        GridBagConstraints c = new GridBagConstraints();
+
+        //Configuraciones globales de anchura y espaciado
+        c.insets = new Insets(5,10,5,10);
+        c.fill=GridBagConstraints.HORIZONTAL;
+
+        //Primera fila: Contraseña antigua
+        etiquetaContrasenaAntigua = new JLabel();
+        etiquetaContrasenaAntigua.setText("Contraseña: ");
+        c.gridx = 0;
+        c.gridy = 1;
+        add(etiquetaContrasenaAntigua,c);
+        campoContrasenaAntigua = new JTextField();
+        c.gridx = 1;
+        c.gridy = 1;
+        add(campoContrasenaAntigua,c);
+
+        //Segunda fila: Nueva contraseña
+        etiquetaNuevaContrasena = new JLabel();
+        etiquetaNuevaContrasena.setText("Repetir contraseña: ");
+        c.gridx = 0;
+        c.gridy = 1;
+        add(etiquetaNuevaContrasena,c);
+        campoNuevaContrasena = new JTextField();
+        c.gridx = 1;
+        c.gridy = 1;
+        add(campoNuevaContrasena,c);
+
+        //Tercera fila: Botón de confirmación
+        botonConfirmacion = new JButton();
+        botonConfirmacion.setText("Cambiar contraseña");
+        c.gridx = 1;
+        c.gridy = 2;
+        botonConfirmacion.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                JOptionPane.showMessageDialog(null,
+                "Si ves esto, todo va bien");
+                if(!campoContrasenaAntigua.getText().equals(campoNuevaContrasena.getText()))
+                    modificarContrasena(campoContrasenaAntigua.getText(),campoNuevaContrasena.getText());
+                else
+                    JOptionPane.showMessageDialog(null,"La nueva contraseña debe ser una distinta"); 
+            }
+        });
+        add(botonConfirmacion,c);
+        
+        pack();
+        setResizable(false);
+        setVisible(true);
+    }
+
+    private void modificarContrasena(String oldPassword, String newPassword) {
+
+        try {
+            servidor.modificarContrasena(Cliente.getUsuario(), oldPassword, newPassword);
+            JOptionPane.showMessageDialog(null,"Registro realizado con éxito");           
+            this.dispose();
+        } catch (RemoteException | ServerException err) {
+            System.out.println("Error al conectar cliente:\n\t"+err.getMessage());
+        } catch (AuthException err) {
+            System.out.println("Error de autenticacion:\n\t"+err.getMessage());
+            return;
+        }
+        
+        return;
+        
+    }
+}

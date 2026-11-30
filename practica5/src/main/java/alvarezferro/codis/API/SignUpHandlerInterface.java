@@ -2,7 +2,6 @@ package alvarezferro.codis.API;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
-import java.sql.SQLException;
 
 import alvarezferro.codis.API.Excepciones.AuthException;
 import alvarezferro.codis.API.Excepciones.ForbiddenActionException;

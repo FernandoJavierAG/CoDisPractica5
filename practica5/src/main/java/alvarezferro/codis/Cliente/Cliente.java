@@ -3,7 +3,6 @@ package alvarezferro.codis.Cliente;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.rmi.NotBoundException;
-import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -31,10 +30,13 @@ public class Cliente {
 
     private static VentanaPrincipal ventana;
     private static CallbackHandler nuestraReferencia;
+    private static String nuestroUsuario,nuestraContrasena;
     
     private static FileWriter logWriter;
 
     public static void main(String[] args) {
+
+        new InicioSesion(null);
 
         try {
             logWriter = new FileWriter("log.txt");
@@ -146,6 +148,30 @@ public class Cliente {
 
     public static void removeAmigo(String amigo) {
         amigos.remove(amigo);
+    }
+
+    public static void setUsuario(String usuario) {
+        nuestroUsuario = usuario;
+    }
+
+    public static void setContrasena(String contrasena) {
+        nuestraContrasena = contrasena;
+    }
+
+    public static String getUsuario() {
+        return nuestroUsuario;
+    }
+
+    public static String getContrasena() {
+        return nuestraContrasena;
+    }
+
+    public static Set<String> getAmigos() {
+        return amigos.keySet();
+    }
+
+    public static void setVentanaPrincipal(VentanaPrincipal ventanaPrincipal) {
+        ventana = ventanaPrincipal;
     }
 
     public static void logMessage(String message) {

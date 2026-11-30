@@ -1,0 +1,106 @@
+package alvarezferro.codis.Cliente.UI;
+
+import java.rmi.RemoteException;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+import alvarezferro.codis.API.SignUpHandlerInterface;
+import alvarezferro.codis.API.Excepciones.ForbiddenActionException;
+import alvarezferro.codis.API.Excepciones.ServerException;
+
+public class VentanaRegistro extends JDialog {
+    SignUpHandlerInterface servidor;
+    JLabel etiquetaUsuario,etiquetaContrasena,etiquetaRepetirContrasena;
+    JTextField campoUsuario,campoContrasena,campoRepetirContrasena;
+    JButton botonConfirmacion;
+
+
+    public VentanaRegistro(SignUpHandlerInterface servidor) {
+        super((JFrame) null, true);
+
+        this.servidor = servidor;
+        //Se inicializan las características generales de la ventana
+        setTitle("Registro");
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
+        getContentPane().setLayout(new GridBagLayout());
+        GridBagConstraints c = new GridBagConstraints();
+
+        //Configuraciones globales de anchura y espaciado
+        c.insets = new Insets(5,10,5,10);
+        c.fill=GridBagConstraints.HORIZONTAL;
+
+        //Primera fila: Usuario
+        etiquetaUsuario = new JLabel();
+        etiquetaUsuario.setText("Usuario: ");
+        c.gridx = 0;
+        c.gridy = 0;
+        add(etiquetaUsuario,c);
+        c.gridx = 1;
+        c.gridy = 0;
+        campoUsuario = new JTextField();
+        add(campoUsuario,c);
+
+        //Segunda fila: Contraseña
+        etiquetaContrasena = new JLabel();
+        etiquetaContrasena.setText("Contraseña: ");
+        c.gridx = 0;
+        c.gridy = 1;
+        add(etiquetaContrasena,c);
+        campoContrasena = new JTextField();
+        c.gridx = 1;
+        c.gridy = 1;
+        add(campoContrasena,c);
+
+        //Tercera fila: Repetir contraseña
+        etiquetaRepetirContrasena = new JLabel();
+        etiquetaRepetirContrasena.setText("Repetir contraseña: ");
+        c.gridx = 0;
+        c.gridy = 2;
+        add(etiquetaRepetirContrasena,c);
+        campoRepetirContrasena = new JTextField();
+        c.gridx = 1;
+        c.gridy = 2;
+        add(campoRepetirContrasena,c);
+
+        //Cuarta fila: Botón de confirmación
+        botonConfirmacion = new JButton();
+        botonConfirmacion.setText("Registrarse");
+        c.gridx = 1;
+        c.gridy = 3;
+        botonConfirmacion.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                JOptionPane.showMessageDialog(null,
+                "Si ves esto, todo va bien");
+                if(campoContrasena.getText().equals(campoRepetirContrasena.getText()))
+                    inscribirUsuario(campoUsuario.getText(), campoContrasena.getText());
+                else
+                    JOptionPane.showMessageDialog(null,"Nombre de usuario ocupado"); 
+            }
+        });
+        add(botonConfirmacion,c);
+        
+        pack();
+        setResizable(false);
+        setVisible(true);
+    }
+
+    private void inscribirUsuario(String userName, String password) {
+
+        try {
+            servidor.inscribirUsuario(userName, password); 
+            JOptionPane.showMessageDialog(null,"Registro realizado con éxito");           
+            this.dispose();
+        } catch (RemoteException | ServerException err) {
+            System.out.println("Error al conectar cliente:\n\t"+err.getMessage());
+        } catch (ForbiddenActionException err) {
+            System.out.println("Accion no permitida:\n\t"+err.getMessage());
+            return;
+        }
+        
+        return;
+        
+    }
+}

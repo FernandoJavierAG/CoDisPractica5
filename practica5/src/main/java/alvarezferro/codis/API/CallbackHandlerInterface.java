@@ -4,8 +4,6 @@ import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.util.Set;
 
-import alvarezferro.codis.API.Excepciones.AuthException;
-
 // Objeto remoto del cliente, empleado para la interacción con el Servidor.
 public interface CallbackHandlerInterface extends Remote {
 
