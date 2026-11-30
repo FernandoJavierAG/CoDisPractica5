@@ -87,6 +87,7 @@ public class FachadaBaseDatos {
             stmActualizacion=conexion.prepareStatement("update usuario set password = ? where nombre = ?");
             stmActualizacion.setString(1, newPassword);
             stmActualizacion.setString(2, userName);
+            stmActualizacion.executeUpdate();
 
             conexion.commit();
             

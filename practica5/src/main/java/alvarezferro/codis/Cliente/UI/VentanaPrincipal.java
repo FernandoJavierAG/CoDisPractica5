@@ -60,6 +60,7 @@ public class VentanaPrincipal extends JFrame {
             public void actionPerformed(ActionEvent e) {
                 JOptionPane.showMessageDialog(null,
                 "Si ves esto, todo va bien");
+                new ModificacionContrasena(servidor);
             }
         });
 
@@ -69,6 +70,7 @@ public class VentanaPrincipal extends JFrame {
             public void actionPerformed(ActionEvent e) {
                 JOptionPane.showMessageDialog(null,
                 "Si ves esto, todo va bien");
+                new VentanaSolicitudes(servidor);
             }
         });
 

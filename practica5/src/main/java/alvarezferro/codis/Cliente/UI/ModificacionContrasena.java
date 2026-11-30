@@ -35,18 +35,18 @@ public class ModificacionContrasena extends JDialog {
 
         //Primera fila: Contraseña antigua
         etiquetaContrasenaAntigua = new JLabel();
-        etiquetaContrasenaAntigua.setText("Contraseña: ");
+        etiquetaContrasenaAntigua.setText("Contraseña antigua: ");
         c.gridx = 0;
-        c.gridy = 1;
+        c.gridy = 0;
         add(etiquetaContrasenaAntigua,c);
         campoContrasenaAntigua = new JTextField();
         c.gridx = 1;
-        c.gridy = 1;
+        c.gridy = 0;
         add(campoContrasenaAntigua,c);
 
         //Segunda fila: Nueva contraseña
         etiquetaNuevaContrasena = new JLabel();
-        etiquetaNuevaContrasena.setText("Repetir contraseña: ");
+        etiquetaNuevaContrasena.setText("Nueva contraseña: ");
         c.gridx = 0;
         c.gridy = 1;
         add(etiquetaNuevaContrasena,c);
@@ -81,6 +81,7 @@ public class ModificacionContrasena extends JDialog {
 
         try {
             servidor.modificarContrasena(Cliente.getUsuario(), oldPassword, newPassword);
+            Cliente.setContrasena(newPassword);
             JOptionPane.showMessageDialog(null,"Registro realizado con éxito");           
             this.dispose();
         } catch (RemoteException | ServerException err) {

@@ -45,7 +45,7 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
     public void modificarContrasena(String userName, String oldPassword, String newPassword)
         throws ServerException, AuthException
     {
-        autenticarUsuario(userName, newPassword);
+        autenticarUsuario(userName, oldPassword);
 
         Servidor.logMessage("Actualizando la contraseña del usuario "+ userName +" a "+newPassword);
 
