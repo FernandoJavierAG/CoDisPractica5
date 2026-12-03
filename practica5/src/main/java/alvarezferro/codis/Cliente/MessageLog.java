@@ -6,7 +6,7 @@ public class MessageLog extends ArrayDeque<String>{
     private int size;
 
     public MessageLog(int size) {
-        super(size);
+        super();
         this.size=0;
     }
 
@@ -18,7 +18,7 @@ public class MessageLog extends ArrayDeque<String>{
         else
             size++;
 
-        return add(mensaje);
+        return super.add(mensaje);
     }
 
     public String getFullLog() {

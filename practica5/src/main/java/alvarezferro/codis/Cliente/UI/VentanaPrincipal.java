@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import alvarezferro.codis.API.CallbackHandlerInterface;
-import alvarezferro.codis.API.MessageHandlerInterface;
 import alvarezferro.codis.API.SignUpHandlerInterface;
 import alvarezferro.codis.API.Excepciones.AuthException;
 import alvarezferro.codis.API.Excepciones.ForbiddenActionException;
@@ -87,10 +86,6 @@ public class VentanaPrincipal extends JFrame {
         setVisible(true);
     }
 
-    public void notificarInicioSesion(String amigo) {
-        System.out.println(amigo+" en linea.");
-    }
-
     public void notificarCierreSesion(String amigo) {
         System.out.println(amigo+"ha cerrado sesión.");
     }
@@ -101,22 +96,19 @@ public class VentanaPrincipal extends JFrame {
 
     private void iniciarChat(String interlocutor) {
         try {
-            MessageHandlerInterface chat = servidor.iniciarChat(Cliente.getUsuario(), Cliente.getContrasena(), interlocutor);
-            chatsAbiertos.put(interlocutor, new VentanaChat(chat,interlocutor));
-        } catch (RemoteException | ServerException err) {
-            System.out.println("Error al solicitar un chat con "+interlocutor+".\n\t"+err.getMessage());
-            return;
-        } catch (AuthException err) {
-            System.out.println("Error de autenticacion:\n\t"+err.getMessage());
-            return;
-        } catch (ForbiddenActionException err) {
-            System.out.println("Accion no permitida:\n\t"+err.getMessage());
+            chatsAbiertos.put(interlocutor, new VentanaChat(Cliente.getAmigo(interlocutor)));
+        } catch (RemoteException  err) {
+            System.out.println("Error al iniciar un chat con "+interlocutor+".\n\t"+err.getMessage());
             return;
         }
     }
 
     public void recibirMensaje(String interlocutor, String mensaje)  {
         VentanaChat ventanaInterlocutor = chatsAbiertos.get(interlocutor);
+
+        if(ventanaInterlocutor == null)
+            ;// Pendiente - Notificacion si nos envian 
+
         if(ventanaInterlocutor != null)
             ventanaInterlocutor.recibirMensaje(mensaje);
     }

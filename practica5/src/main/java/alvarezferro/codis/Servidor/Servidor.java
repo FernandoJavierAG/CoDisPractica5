@@ -15,6 +15,7 @@ import java.util.Scanner;
 import java.util.Set;
 
 import alvarezferro.codis.Servidor.BBDD.FachadaBaseDatos;
+import alvarezferro.codis.API.Encriptado;
 import alvarezferro.codis.API.Red;
 import alvarezferro.codis.API.Usuario;
 import alvarezferro.codis.API.Excepciones.ServerException;
@@ -56,7 +57,7 @@ public class Servidor {
         Scanner entrada = new Scanner(System.in);
         System.out.println("Servidor listo y emitiendo. Introduzca \"exit\" para salir.");
         logMessage("Servidor iniciado.\n");
-
+        
         while(true) 
             if(entrada.nextLine().equals("exit")) {
                 freeResources();
@@ -124,33 +125,6 @@ public class Servidor {
         return objetoServidor;
     }
 
-    // SETUP END
-
-    protected static void notificarInicioSesion(Usuario usuario) {
-
-       logMessage("Notificando el inicio de sesion de "+usuario.getUserName()+"...");
-        
-        Set<String> amigos;
-        try {
-            amigos = objetoServidor.getAmigos(usuario.getUserName());
-        } catch(ServerException err) {
-            logMessage("Error de servidor al notificar el inicio de sesion de "+usuario.getUserName()+".");
-            return;
-        }
-
-        for(String amigo : amigos) {
-            try {
-                Usuario amigoUsr;
-                if((amigoUsr =getUsuario(amigo)) != null) {
-                    amigoUsr.notificarInicioSesion(usuario);
-                   logMessage("\t Notificacion de inicio de sesion enviada a "+amigo);
-                }
-            } catch(RemoteException err) {
-               logMessage("Usuario "+amigo+" no accesible a la hora de notificar inicio de sesion.");
-            }
-        }
-    }
-
     protected static void notificarCierreSesion(String usuario) {
 
        logMessage("Notificando el cierre de sesion de "+usuario+"...");
@@ -167,7 +141,7 @@ public class Servidor {
             try {
                 Usuario amigoUsr;
                 if((amigoUsr =getUsuario(amigo)) != null) {
-                    amigoUsr.notificarCierreSesion(usuario);
+                    amigoUsr.getReferencia().notificarCierreSesion(usuario);
                    logMessage("\t Notificacion de cierre de sesion enviada a "+amigo);
                 }
             } catch(RemoteException err) {
@@ -176,6 +150,14 @@ public class Servidor {
         }
 
        removeUsuario(usuario);
+    }
+
+    protected static void notificarSolicitudesPendientes(Usuario usuario) {
+        try {
+        Set<String> solicitudesPendientes = fbdd.getSolicitudesPendientes(usuario.getUserName());;
+        for(String solicitante : solicitudesPendientes) 
+                usuario.getReferencia().notificarSolicitudAmistad(solicitante);
+        } catch(RemoteException | ServerException err) {}
     }
 
     protected static void addUsuario(Usuario usuario) {
@@ -190,17 +172,6 @@ public class Servidor {
 
     protected static Usuario getUsuario(String userName) {
         return Usuarios.get(userName);
-    }
-
-    protected static Set<Usuario> getUsuarios(Set<String> userNames) {
-        Set<Usuario> resultado = new HashSet<>();
-
-        for(String username : userNames) {
-            Usuario usr;
-            if((usr=Usuarios.get(username)) != null)
-                resultado.add(usr);
-        }
-        return resultado;
     }
 
     private static void freeResources() {
