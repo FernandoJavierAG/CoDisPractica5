@@ -57,7 +57,9 @@ public class FachadaBaseDatos {
         PreparedStatement stmInscripcion=null;
 
         try{
-            stmInscripcion=conexion.prepareStatement("insert into usuario (nombre, password) values (?, ?)");
+            stmInscripcion=conexion.prepareStatement(
+                "insert into usuario (nombre, password) values (?, ?)"
+            );
             stmInscripcion.setString(1, userName);
             stmInscripcion.setString(2, password);
             stmInscripcion.executeUpdate();
@@ -84,7 +86,9 @@ public class FachadaBaseDatos {
         PreparedStatement stmActualizacion = null;
 
         try{
-            stmActualizacion=conexion.prepareStatement("update usuario set password = ? where nombre = ?");
+            stmActualizacion=conexion.prepareStatement(
+                "update usuario set password = ? where nombre = ?"
+            );
             stmActualizacion.setString(1, newPassword);
             stmActualizacion.setString(2, userName);
             stmActualizacion.executeUpdate();
@@ -109,7 +113,9 @@ public class FachadaBaseDatos {
         ResultSet rsUsuario;
 
         try {
-            stmUsuario = conexion.prepareStatement("select nombre, password from usuario where nombre = ? ");
+            stmUsuario = conexion.prepareStatement(
+                "select nombre, password from usuario where nombre = ? "
+            );
             stmUsuario.setString(1, userName);
             rsUsuario = stmUsuario.executeQuery();
 
@@ -134,7 +140,9 @@ public class FachadaBaseDatos {
         Set<String> resultado= new HashSet<String>();
         
         try{
-            stmAmigos=conexion.prepareStatement("select amigo2 from amistad where amigo1 = ?");
+            stmAmigos=conexion.prepareStatement(
+                "select amigo2 from amistad where amigo1 = ?"
+            );
             stmAmigos.setString(1, usuario);
             rsAmigos=stmAmigos.executeQuery();
             
@@ -161,7 +169,9 @@ public class FachadaBaseDatos {
         PreparedStatement stmSolicitud=null;
         
         try{
-            stmSolicitud=conexion.prepareStatement("insert into solicitud_amistad(solicitante, destinatario) values (?, ?)");
+            stmSolicitud=conexion.prepareStatement(
+                "insert into solicitud_amistad(solicitante, destinatario) values (?, ?)"
+            );
             stmSolicitud.setString(1, solicitante);
             stmSolicitud.setString(2, destinatario);
             stmSolicitud.executeUpdate();
@@ -188,7 +198,9 @@ public class FachadaBaseDatos {
         PreparedStatement stmCrearAmistad=null;
 
         try {
-            stmCrearAmistad=conexion.prepareStatement("insert into amistad(amigo1, amigo2) values (?, ?), (?, ?)");
+            stmCrearAmistad=conexion.prepareStatement(
+                "insert into amistad(amigo1, amigo2) values (?, ?), (?, ?)"
+            );
             stmCrearAmistad.setString(1, solicitante); stmCrearAmistad.setString(2, destinatario);
             stmCrearAmistad.setString(3, destinatario); stmCrearAmistad.setString(4, solicitante);
             stmCrearAmistad.executeUpdate();
@@ -211,13 +223,69 @@ public class FachadaBaseDatos {
         }
     }
 
+    public void eliminarSolicitudAmistad(String solicitante, String destinatario) throws ServerException, ForbiddenActionException {
+        PreparedStatement stmEliminarSolicitud=null;
+
+        try {
+            stmEliminarSolicitud=conexion.prepareStatement(
+                "delete from solicitud_amistad "+
+                    "where solicitante = ? and destinatario = ?"
+            );
+            stmEliminarSolicitud.setString(1, solicitante); stmEliminarSolicitud.setString(2, destinatario);
+            stmEliminarSolicitud.executeUpdate();
+
+            conexion.commit();
+
+        }catch(SQLException err){
+            Servidor.logMessage("Error al eliminar una solicitud de amistad de la base de datos:\n\t"+err.getMessage());
+            tryRollback();
+
+            throw new ServerException("Error al eliminar la solicitud. Vuelva a intentarlo más tarde.");
+                
+        }finally{
+            try {
+                if(stmEliminarSolicitud!= null) stmEliminarSolicitud.close();
+            } catch (SQLException err){Servidor.logMessage("Imposible cerrar cursores");}
+        }
+    }
+
+    public void eliminarAmistad(String amigo1, String amigo2) throws ServerException, ForbiddenActionException {
+        PreparedStatement stmEliminarAmistad=null;
+
+        try {
+            stmEliminarAmistad=conexion.prepareStatement(  
+                "delete from amistad "+
+                    "where  (amigo1 = ? and amigo2 = ?) " +
+                        "or (amigo2 = ? and amigo1 = ?)"
+                                                     );
+            stmEliminarAmistad.setString(1, amigo1); stmEliminarAmistad.setString(2, amigo2);
+            stmEliminarAmistad.setString(3, amigo2); stmEliminarAmistad.setString(4, amigo1);
+            stmEliminarAmistad.executeUpdate();
+
+            conexion.commit();
+
+        }catch(SQLException err){
+            Servidor.logMessage("Error al eliminar una relacion de amistad de la base de datos:\n\t"+err.getMessage());
+            tryRollback();
+
+            throw new ServerException("Error al eliminar la amistad. Vuelva a intentarlo más tarde.");
+                
+        }finally{
+            try {
+                if(stmEliminarAmistad!= null) stmEliminarAmistad.close();
+            } catch (SQLException err){Servidor.logMessage("Imposible cerrar cursores");}
+        }
+    }
+
     public Set<String> getSolicitudesPendientes(String destinatario) throws ServerException {
         PreparedStatement stmSolicitudes=null;
         ResultSet rsSolicitudes;
         Set<String> resultado= new HashSet<String>();
         
         try{
-            stmSolicitudes=conexion.prepareStatement("select solicitante from solicitud_amistad where destinatario = ?");
+            stmSolicitudes=conexion.prepareStatement(
+                "select solicitante from solicitud_amistad where destinatario = ?"
+            );
             stmSolicitudes.setString(1, destinatario);
             rsSolicitudes=stmSolicitudes.executeQuery();
             
