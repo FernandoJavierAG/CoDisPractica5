@@ -126,13 +126,6 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
 
         Usuario usrSolicitante = Servidor.getUsuario(solicitante);
         Usuario usrDestinatario = Servidor.getUsuario(userName);
-        if(usrSolicitante != null) {
-            try {
-                usrSolicitante.notificarSolicitudAceptada(userName);
-            } catch(RemoteException err) {
-                Servidor.logMessage("\tNo se ha podido notificar la aceptacion:\n\t\t"+err.getMessage());
-            }
-        }
 
         try {
         if(usrSolicitante != null)
@@ -140,6 +133,46 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         if(usrDestinatario != null)
             usrDestinatario.notificarInicioSesion(usrSolicitante);
         } catch(RemoteException err) {}        
+    }
+
+    public void rechazarSolicitudAmistad(String userName, String password, String solicitante) 
+        throws ServerException, AuthException, ForbiddenActionException
+    {
+        autenticarUsuario(userName, password);
+
+        Servidor.logMessage("Eliminando solicitud de amistad de "+solicitante+" a "+userName+" por rechazo de "+userName);
+        
+        fbdd.eliminarSolicitudAmistad(solicitante, userName);        
+    }
+
+    public void cancelarSolicitudAmistad(String userName, String password, String destinatario) 
+        throws ServerException, AuthException, ForbiddenActionException
+    {
+        autenticarUsuario(userName, password);
+
+        Servidor.logMessage("Eliminando solicitud de amistad de "+userName+" a "+destinatario+" por rechazo de "+userName);
+        
+        fbdd.eliminarSolicitudAmistad(userName, destinatario);
+    }
+
+    public void eliminarAmistad(String userName, String password, String amigo) 
+        throws ServerException, AuthException, ForbiddenActionException
+    {
+        autenticarUsuario(userName, password);
+
+        Servidor.logMessage("Eliminando amistad entre "+userName+" y "+amigo+" por rechazo de "+userName);
+        
+        fbdd.eliminarAmistad(userName, amigo);
+
+        Usuario usrSolicitante = Servidor.getUsuario(amigo);
+        Usuario usrAmigo = Servidor.getUsuario(userName);
+
+        try {
+        if(usrSolicitante != null)
+            usrSolicitante.getReferencia().notificarCierreSesion(usrAmigo.getUserName());
+        if(usrAmigo != null)
+            usrAmigo.getReferencia().notificarCierreSesion(usrSolicitante.getUserName());
+        } catch(RemoteException err) {}       
     }
 
     public MessageHandlerInterface iniciarChat(String userName, String password, String interlocutor) 

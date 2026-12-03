@@ -6,6 +6,7 @@ import java.awt.event.*;
 import java.rmi.RemoteException;
 
 import alvarezferro.codis.API.MessageHandlerInterface;
+import alvarezferro.codis.Cliente.Cliente;
 
 public class VentanaChat extends JFrame {
     MessageHandlerInterface interlocutor;
@@ -31,6 +32,7 @@ public class VentanaChat extends JFrame {
         //El panel de mensajes ocupa dos filas y tres columnas
         panelMensajesRecibidos = new JTextPane();
         panelMensajesRecibidos.setEditable(false);
+        panelMensajesRecibidos.setText(Cliente.getChatLog(nombreInterlocutor));
         c.gridx = 0;
         c.gridy = 0;
         c.gridheight = 2;
@@ -80,12 +82,11 @@ public class VentanaChat extends JFrame {
             campoMensaje.setText("");
         } catch(RemoteException err) {
             JOptionPane.showMessageDialog(null,
-                "No fue posible alcanzar al interlocutor. Intenta enviar de neuvo el mensaje");
+                "No fue posible alcanzar al interlocutor. Intenta enviar de nuevo el mensaje");
         }
     }
 
-    public void recibirMensaje(String interlocutor, String mensaje) {
-        System.out.println("Ventana: ["+interlocutor+"]:"+mensaje);
+    public void recibirMensaje(String mensaje) {
         panelMensajesRecibidos.setText(panelMensajesRecibidos.getText()+mensaje+"\n");
     }
     

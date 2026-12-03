@@ -9,51 +9,67 @@ import java.rmi.registry.Registry;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Scanner;
 import java.util.Set;
 
 import javax.swing.JOptionPane;
 
 import alvarezferro.codis.API.CallbackHandlerInterface;
-import alvarezferro.codis.API.MessageHandlerInterface;
 import alvarezferro.codis.API.Red;
 import alvarezferro.codis.API.SignUpHandlerInterface;
 import alvarezferro.codis.API.Usuario;
-import alvarezferro.codis.API.Excepciones.AuthException;
-import alvarezferro.codis.API.Excepciones.ForbiddenActionException;
-import alvarezferro.codis.API.Excepciones.ServerException;
 import alvarezferro.codis.Cliente.UI.InicioSesion;
 import alvarezferro.codis.Cliente.UI.VentanaPrincipal;
 
 public class Cliente {
 
+    private static final int    LOG_SIZE = 1000;
+    private static final String LOG_FILE = "serverLog.txt";
+
+    private static FileWriter logWriter;
+
+    private static SignUpHandlerInterface servidor;
+
     private static HashMap<String, CallbackHandlerInterface> amigos;
+    private static HashMap<String, MessageLog> chatLogs;
 
     private static VentanaPrincipal ventana;
     private static CallbackHandler nuestraReferencia;
+
     private static String nuestroUsuario,nuestraContrasena;
     private static ArrayList<String> solicitudes;
-    
-    private static FileWriter logWriter;
 
     public static void main(String[] args) {
 
-        /*
-        //new InicioSesion(null);
-        try {
-            new VentanaChat(new MessageHandler("Pedro"));
-        } catch (RemoteException err) {}
-
-        try {
-            logWriter = new FileWriter("log.txt");
-        } catch(IOException err) {
-            JOptionPane.showMessageDialog(null, 
-                "Error al acceder al archivo log.txt\n"+
-                "\t"+err.getMessage()
-            );
+        logWriter = startLogging();
+        if(logWriter == null) {
+            System.out.println("No se pudo acceder al archivo de registro. Logging deshabilitado.");
         }
-        */
 
+        servidor = connectToServer();
+
+        chatLogs = new HashMap<>();
+        amigos = new HashMap<>();
+        solicitudes = new ArrayList<>();
+
+        if(servidor == null || amigos == null) {
+            return;
+        }
+
+        new InicioSesion(servidor);
+    }
+
+    private static FileWriter startLogging() {
+        FileWriter logWriter;
+        try {
+            logWriter = new FileWriter(LOG_FILE);
+        } catch(IOException err) {
+            System.out.println( "Error al acceder al archivo "+LOG_FILE+"\n\t"+err.getMessage());
+            return null;
+        }
+        return logWriter;
+    }
+
+    private static SignUpHandlerInterface connectToServer() {
         Registry registroRMI;
         try {
             registroRMI = LocateRegistry.getRegistry(Red.IP_SERVIDOR, Red.PUERTO_REGISTRO);
@@ -63,7 +79,7 @@ public class Cliente {
                 "No se pudo conectar con el registroRMI"+
                 "\t"+err.getMessage()
             );
-            return;
+            return null;
         }
 
         SignUpHandlerInterface servidor;
@@ -80,73 +96,10 @@ public class Cliente {
             JOptionPane.showMessageDialog(null,
                 "Error al obtener el objeto servidor"+
                         "\n\t"+err.getMessage());
-            return;
+            return null;
         }
 
-        amigos = new HashMap<>();
-        solicitudes = new ArrayList<>();
-        solicitudes.add("TuGranAmigo");
-
-        new InicioSesion(servidor);
-
-        Scanner entrada = new Scanner(System.in);
-
-        System.out.print("Usuario:");String username= entrada.nextLine();
-        System.out.print("Contraseña:");String password= entrada.nextLine();
-        try {
-            nuestraReferencia = new CallbackHandler();
-        } catch(RemoteException err) {
-            System.out.println("Error al crear nuestra referencia");
-        }
-
-
-        try {
-            servidor.conectarCliente(username, password, nuestraReferencia);
-        } catch (RemoteException | ServerException err) {
-            System.out.println("Error al conectar cliente:\n\t"+err.getMessage());
-            return;
-        } catch (AuthException err) {
-            System.out.println("Error de autenticación:\n\t"+err.getMessage());
-        }
-
-        logMessage("Sesion iniciada.\n");
-
-        System.out.println("Amigos: ");
-        for(String amigo : amigos.keySet()) {
-            System.out.print(amigo +", ");
-        }
-        System.out.println();
-
-        System.out.println("Presione enter para enviar un mensaje.");
-        entrada.nextLine();
-
-        Collection<String> test = amigos.keySet();
-
-        String amigo1 = test.iterator().next();
-        
-        MessageHandlerInterface chatAmigo1;
-        try {
-            chatAmigo1 = servidor.iniciarChat(username, password, amigo1);
-            if(chatAmigo1 == null)
-                throw new RemoteException("Amigo es nulo!");
-        } catch (RemoteException | ServerException err) {
-            System.out.println("Error al solicitar un chat con "+amigo1+".\n\t"+err.getMessage());
-            return;
-        } catch (AuthException err) {
-            System.out.println("Error de autenticacion:\n\t"+err.getMessage());
-            return;
-        } catch (ForbiddenActionException err) {
-            System.out.println("Accion no permitida:\n\t"+err.getMessage());
-            return;
-        }
-
-        try {
-            System.out.println("Chat iniciado con "+amigo1);
-            chatAmigo1.enviarMensaje("Hola amigo!!");
-        } catch(RemoteException err) {
-            System.out.println("Error al enviar mensaje.\n\t"+err.getMessage());
-        }
-
+        return servidor;
     }
 
     public static void addAmigo(Usuario amigo) {
@@ -192,8 +145,21 @@ public class Cliente {
         } catch(IOException err) {} // Ignoramos.
     }
 
+    public static void iniciarChat(String interlocutor) {
+        chatLogs.put(interlocutor, new MessageLog(LOG_SIZE));
+    }
+
     public static void recibirMensaje(String interlocutor, String mensaje) {
-        logMessage(interlocutor+" dice: "+mensaje);
+        chatLogs.get(interlocutor).add(mensaje);
+        ventana.recibirMensaje(interlocutor, mensaje);
+    }
+
+    public static String getChatLog(String interlocutor) {
+        MessageLog logInterlocutor = chatLogs.get(interlocutor);
+        if(logInterlocutor != null)
+            return logInterlocutor.getFullLog();
+        else 
+            return "";
     }
 
     public static void addSolicitud(String solicitante) {

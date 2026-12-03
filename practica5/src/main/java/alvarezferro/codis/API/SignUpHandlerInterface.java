@@ -37,6 +37,16 @@ public interface SignUpHandlerInterface extends Remote {
     public void aceptarSolicitudAmistad(String userName, String password, String solicitante) 
         throws RemoteException, ServerException, AuthException, ForbiddenActionException;
 
+    public void rechazarSolicitudAmistad(String userName, String password, String solicitante) 
+        throws ServerException, AuthException, ForbiddenActionException;
+
+    public void cancelarSolicitudAmistad(String userName, String password, String destinatario) 
+        throws ServerException, AuthException, ForbiddenActionException;
+
+
+    public void eliminarAmistad(String userName, String password, String amigo) 
+        throws ServerException, AuthException, ForbiddenActionException;
+
     // Funcion que llama un cliente para solicitar el inicio de un chat con 'interlocutor'
     public MessageHandlerInterface iniciarChat(String userName, String password, String interlocutor) 
         throws RemoteException, ServerException, AuthException, ForbiddenActionException;

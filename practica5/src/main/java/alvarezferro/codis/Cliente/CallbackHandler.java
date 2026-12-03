@@ -55,6 +55,8 @@ public class CallbackHandler extends UnicastRemoteObject implements CallbackHand
 
 
     public MessageHandlerInterface iniciarChat(String interlocutor) throws RemoteException {
+        Cliente.iniciarChat(interlocutor);
+
         return new MessageHandler(interlocutor);
     }
 
