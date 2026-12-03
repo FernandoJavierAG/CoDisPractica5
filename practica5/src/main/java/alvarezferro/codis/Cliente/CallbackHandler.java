@@ -37,7 +37,7 @@ public class CallbackHandler extends UnicastRemoteObject implements CallbackHand
     }
 
     public void notificarSolicitudAmistad(String usuario) {
-
+        Cliente.addSolicitud(usuario);
     }
 
     public void notificarSolicitudAceptada(String destinatario) {

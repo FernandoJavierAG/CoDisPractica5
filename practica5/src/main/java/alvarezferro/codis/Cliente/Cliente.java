@@ -6,6 +6,7 @@ import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Scanner;
@@ -22,7 +23,6 @@ import alvarezferro.codis.API.Excepciones.AuthException;
 import alvarezferro.codis.API.Excepciones.ForbiddenActionException;
 import alvarezferro.codis.API.Excepciones.ServerException;
 import alvarezferro.codis.Cliente.UI.InicioSesion;
-import alvarezferro.codis.Cliente.UI.VentanaChat;
 import alvarezferro.codis.Cliente.UI.VentanaPrincipal;
 
 public class Cliente {
@@ -32,6 +32,7 @@ public class Cliente {
     private static VentanaPrincipal ventana;
     private static CallbackHandler nuestraReferencia;
     private static String nuestroUsuario,nuestraContrasena;
+    private static ArrayList<String> solicitudes;
     
     private static FileWriter logWriter;
 
@@ -83,6 +84,8 @@ public class Cliente {
         }
 
         amigos = new HashMap<>();
+        solicitudes = new ArrayList<>();
+        solicitudes.add("TuGranAmigo");
 
         new InicioSesion(servidor);
 
@@ -191,6 +194,18 @@ public class Cliente {
 
     public static void recibirMensaje(String interlocutor, String mensaje) {
         logMessage(interlocutor+" dice: "+mensaje);
+    }
+
+    public static void addSolicitud(String solicitante) {
+        solicitudes.add(solicitante);
+    }
+
+    public static ArrayList<String> getSolicitudes() {
+        return solicitudes;
+    }
+
+    public static void removeSolicitud(String solicitante) {
+        solicitudes.remove(solicitante);
     }
 
 }
