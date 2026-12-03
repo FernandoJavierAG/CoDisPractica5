@@ -67,7 +67,7 @@ public class Servidor {
         freeResources();
     }
 
-    // FUNCIONES PROPRIAS ----------------------------------
+    // Funciones proprias  ----------------------------------
 
     private static FileWriter startLogging() {
         FileWriter logWriter;
@@ -124,7 +124,64 @@ public class Servidor {
         return objetoServidor;
     }
 
-    // SETUP END
+    public static void logMessage(String message) {
+        if(logWriter == null)
+            return;
+
+        try {
+            logWriter.write(message+"\n");
+            logWriter.flush();
+        } catch(IOException err) {} // Ignoramos.
+    }
+
+    protected static void addUsuario(Usuario usuario) {
+        Usuarios.put(usuario.getUserName(), usuario);
+
+        logMessage("Usuario "+usuario.getUserName()+" en linea.");
+    }
+
+    protected static void removeUsuario(String usuario) {
+        Usuarios.remove(usuario);
+    }
+
+    protected static Usuario getUsuario(String userName) {
+        return Usuarios.get(userName);
+    }
+
+    protected static Set<Usuario> getUsuarios(Set<String> userNames) {
+        Set<Usuario> resultado = new HashSet<>();
+
+        for(String username : userNames) {
+            Usuario usr;
+            if((usr=Usuarios.get(username)) != null)
+                resultado.add(usr);
+        }
+        return resultado;
+    }
+
+    private static void freeResources() {
+        if(registroRMI == null)
+            return;
+
+        try {
+            registroRMI.unbind("rmi://"+Red.IP_SERVIDOR+":"+Red.PUERTO_REGISTRO+"/"+Red.NAME_SERVIDOR_OBJ);
+        } catch (RemoteException | NotBoundException err) {}
+
+        try {
+        if(objetoServidor != null)
+                UnicastRemoteObject.unexportObject(objetoServidor, false);
+        } catch(RemoteException err) {}
+
+        try {
+            UnicastRemoteObject.unexportObject(registroRMI, false);
+        } catch(RemoteException err) {}
+
+        if(fbdd != null)
+            fbdd.cerrarConexion();
+        
+    }
+
+    // Funciones de sistema  ----------------------------------
 
     protected static void notificarInicioSesion(Usuario usuario) {
 
@@ -176,62 +233,5 @@ public class Servidor {
         }
 
        removeUsuario(usuario);
-    }
-
-    protected static void addUsuario(Usuario usuario) {
-        Usuarios.put(usuario.getUserName(), usuario);
-
-        logMessage("Usuario "+usuario.getUserName()+" en linea.");
-    }
-
-    protected static void removeUsuario(String usuario) {
-        Usuarios.remove(usuario);
-    }
-
-    protected static Usuario getUsuario(String userName) {
-        return Usuarios.get(userName);
-    }
-
-    protected static Set<Usuario> getUsuarios(Set<String> userNames) {
-        Set<Usuario> resultado = new HashSet<>();
-
-        for(String username : userNames) {
-            Usuario usr;
-            if((usr=Usuarios.get(username)) != null)
-                resultado.add(usr);
-        }
-        return resultado;
-    }
-
-    private static void freeResources() {
-        if(registroRMI == null)
-            return;
-
-        try {
-            registroRMI.unbind("rmi://"+Red.IP_SERVIDOR+":"+Red.PUERTO_REGISTRO+"/"+Red.NAME_SERVIDOR_OBJ);
-        } catch (RemoteException | NotBoundException err) {}
-
-        try {
-        if(objetoServidor != null)
-                UnicastRemoteObject.unexportObject(objetoServidor, false);
-        } catch(RemoteException err) {}
-
-        try {
-            UnicastRemoteObject.unexportObject(registroRMI, false);
-        } catch(RemoteException err) {}
-
-        if(fbdd != null)
-            fbdd.cerrarConexion();
-        
-    }
-
-    public static void logMessage(String message) {
-        if(logWriter == null)
-            return;
-
-        try {
-            logWriter.write(message+"\n");
-            logWriter.flush();
-        } catch(IOException err) {} // Ignoramos.
     }
 }
