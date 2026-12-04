@@ -1,6 +1,11 @@
 package alvarezferro.codis.Cliente.UI;
 
 import javax.swing.*;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.SimpleAttributeSet;
+import javax.swing.text.StyleConstants;
+import javax.swing.text.StyledDocument;
+
 import java.awt.*;
 import java.awt.event.*;
 import java.rmi.RemoteException;
@@ -33,7 +38,10 @@ public class VentanaChat extends JFrame {
         //El panel de mensajes ocupa dos filas y tres columnas
         panelMensajesRecibidos = new JTextPane();
         panelMensajesRecibidos.setEditable(false);
-        panelMensajesRecibidos.setText(Cliente.getChatLog(interlocutor.getUserName()));
+        if(Cliente.getChatLog(interlocutor.getUserName()).equals(""))
+            panelMensajesRecibidos.setText(Cliente.getChatLog(interlocutor.getUserName()));
+        else
+            panelMensajesRecibidos.setText(Cliente.getChatLog(interlocutor.getUserName())+"\n");
         c.gridx = 0;
         c.gridy = 0;
         c.gridheight = 2;
@@ -66,8 +74,6 @@ public class VentanaChat extends JFrame {
         c.weightx = 0;
         botonEnvio.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                JOptionPane.showMessageDialog(null,
-                "Si ves esto, todo va bien");
                 enviarMensaje(campoMensaje.getText());
             }
         });
@@ -82,6 +88,15 @@ public class VentanaChat extends JFrame {
         try {
             byte[] mensajeEncriptado = Encriptado.cifrar(mensaje, Cliente.getClave(interlocutor.getUserName()));
             interlocutor.getReferencia().enviarMensaje(Cliente.getUsuario(), mensajeEncriptado);
+            StyledDocument mensajes = panelMensajesRecibidos.getStyledDocument();
+            SimpleAttributeSet derecha = new SimpleAttributeSet();
+            StyleConstants.setAlignment(derecha, StyleConstants.ALIGN_RIGHT);
+            mensajes.setParagraphAttributes(panelMensajesRecibidos.getText().length(), mensaje.length(), derecha, false);
+            try {
+                mensajes.insertString(mensajes.getLength(),mensaje+"\n",null);
+            } catch (BadLocationException err) {
+                System.out.println("UPS");
+            }
             campoMensaje.setText("");
         } catch(RemoteException err) {
             JOptionPane.showMessageDialog(null,
@@ -90,7 +105,15 @@ public class VentanaChat extends JFrame {
     }
 
     public void recibirMensaje(String mensaje) {
-        panelMensajesRecibidos.setText(panelMensajesRecibidos.getText()+mensaje+"\n");
+        StyledDocument mensajes = panelMensajesRecibidos.getStyledDocument();
+        SimpleAttributeSet izquierda = new SimpleAttributeSet();
+        StyleConstants.setAlignment(izquierda, StyleConstants.ALIGN_LEFT);
+        mensajes.setParagraphAttributes(panelMensajesRecibidos.getText().length(), mensaje.length(), izquierda, false);
+        try {
+            mensajes.insertString(mensajes.getLength(),mensaje+"\n",null);
+        } catch (BadLocationException err) {
+            System.out.println("UPS");
+        }
     }
     
 }

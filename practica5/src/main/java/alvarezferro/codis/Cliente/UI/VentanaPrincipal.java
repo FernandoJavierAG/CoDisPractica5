@@ -10,21 +10,19 @@ import java.util.HashMap;
 import alvarezferro.codis.API.CallbackHandlerInterface;
 import alvarezferro.codis.API.SignUpHandlerInterface;
 import alvarezferro.codis.API.Excepciones.AuthException;
-import alvarezferro.codis.API.Excepciones.ForbiddenActionException;
 import alvarezferro.codis.API.Excepciones.ServerException;
 import alvarezferro.codis.Cliente.Cliente;
 
 public class VentanaPrincipal extends JFrame {
     SignUpHandlerInterface servidor; CallbackHandlerInterface cliente;
 
-    ArrayList<JButton> amigosEnLinea;
+    ArrayList<JButton> amigos;
+    ArrayList<String> ultimosConectados,ultimosDesconectados,ultimasRecibidas,ultimasAceptadas;
 
     HashMap<String, VentanaChat> chatsAbiertos;
 
-    JLabel ultimasConexiones,ultimasDesconexiones;
-    JButton botonModificarContrasena,botonConsultarSolicitudes;
-    //JButton cerrarSesion
-    //JButton eliminarAmigo
+    JLabel mensajeInformativo1,ultimasConexiones,ultimasDesconexiones;
+    JButton botonModificarContrasena,botonConsultarSolicitudes,botonCerrarSesion,botonEliminarAmistad;
     int altoVentana,anchoVentana;
 
     //Nuevo plan de ventana:
@@ -41,12 +39,12 @@ public class VentanaPrincipal extends JFrame {
         Cliente.setVentanaPrincipal(this);
 
         //Se inicializan las características generales de la ventana
-        setTitle("Ventana principal");
+        setTitle("Te damos la bienvenida, "+Cliente.getUsuario()+"!");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         getContentPane().setLayout(new GridBagLayout());
 
-        amigosEnLinea = new ArrayList<>();
+        amigos = new ArrayList<>();
         for(String amigo : Cliente.getAmigos()) {
             JButton botonInicioChat = new JButton();
             botonInicioChat.setText(amigo);
@@ -58,11 +56,17 @@ public class VentanaPrincipal extends JFrame {
                     iniciarChat(botonPulsado.getText());
                 }
             });
-            amigosEnLinea.add(botonInicioChat);
+            amigos.add(botonInicioChat);
         }
 
         chatsAbiertos = new HashMap<>();
+        ultimosConectados = new ArrayList<>();
+        ultimosDesconectados = new ArrayList<>();
+        ultimasAceptadas = new ArrayList<>();
+        ultimasRecibidas = new ArrayList<>();
 
+        mensajeInformativo1 = new JLabel();
+        mensajeInformativo1.setText("Amigos en línea: ");
         ultimasConexiones = new JLabel();
         ultimasConexiones.setText("Últimos amigos en conectarse: ");
         ultimasDesconexiones = new JLabel();
@@ -79,6 +83,22 @@ public class VentanaPrincipal extends JFrame {
         botonConsultarSolicitudes = new JButton();
         botonConsultarSolicitudes.setText("Consultar solicitudes de amistad");
         botonConsultarSolicitudes.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                new VentanaSolicitudes(servidor);
+            }
+        });
+
+        botonCerrarSesion = new JButton();
+        botonCerrarSesion.setText("Cerrar sesión");
+        botonCerrarSesion.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cerrarSesion();
+            }
+        });
+
+        botonEliminarAmistad = new JButton();
+        botonEliminarAmistad.setText("Eliminar amistades");
+        botonEliminarAmistad.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 new VentanaSolicitudes(servidor);
             }
@@ -131,18 +151,27 @@ public class VentanaPrincipal extends JFrame {
                     iniciarChat(botonPulsado.getText());
                 }
             });
-        amigosEnLinea.add(botonInicioChat);
+        amigos.add(botonInicioChat);
+        ultimosConectados.add(amigo);
+        if(ultimosConectados.size()>5)
+            ultimosConectados.remove(0);
         disponerChats();
     }
 
     public void removeAmigoEnLinea(String amigo) {
-        for(JButton botonInicioChat : amigosEnLinea) {
-            if(botonInicioChat.getText().equals(amigo))
-                amigosEnLinea.remove(botonInicioChat);
+        for(JButton botonInicioChat : amigos) {
+            if(botonInicioChat.getText().equals(amigo)){
+                amigos.remove(botonInicioChat);
+                ultimosDesconectados.add(amigo);
+                if(ultimosDesconectados.size()>5)
+                    ultimosDesconectados.remove(0);
+            }
         }
     }
 
     public void disponerChats() {
+        getContentPane().removeAll();
+
         GridBagConstraints c = new GridBagConstraints();
         
         //Configuraciones globales de anchura y espaciado
@@ -151,12 +180,14 @@ public class VentanaPrincipal extends JFrame {
 
         c.gridx = 0;
         c.gridy = 0;
-        for(JButton botonInicioChat : amigosEnLinea) {
+        add(mensajeInformativo1,c);
+        c.gridy++;
+        for(JButton botonInicioChat : amigos) {
             add(botonInicioChat, c);
             c.gridy++;
-            if(c.gridy == 5) {
+            if(c.gridy == 6) {
                 c.gridx++;
-                c.gridy = 0;
+                c.gridy = 1;
             }
         }
         altoVentana = c.gridy+3;
@@ -166,14 +197,36 @@ public class VentanaPrincipal extends JFrame {
         c.gridx = 0;
 
         c.gridy++;
+        ultimasConexiones.setText("Últimos amigos en conectarse: "+ultimosConectados);
         add(ultimasConexiones,c);
         c.gridy++;
+        ultimasDesconexiones.setText("Últimos amigos en desconectarse: "+ultimosDesconectados);
         add(ultimasDesconexiones,c);
+        
         c.gridy++;
         add(botonConsultarSolicitudes,c);
         c.gridx = anchoVentana+1;
         add(botonModificarContrasena,c);
+        c.gridy++;
+        c.gridx = anchoVentana;
+        add(botonEliminarAmistad,c);
+        c.gridx = anchoVentana+1;
+        add(botonCerrarSesion,c);
+
 
         pack();
+    }
+
+    public void cerrarSesion() {
+        try {
+            servidor.cerrarSesion(Cliente.getUsuario(), Cliente.getContrasena());
+            System.exit(0);
+        } catch(RemoteException | ServerException err){
+            JOptionPane.showMessageDialog(null,
+                "Fallo al comunicarse con el servidor:\n\t"+err.getMessage());
+        } catch(AuthException err) {
+            JOptionPane.showMessageDialog(null,
+                "Error de autenticación:\n\t"+err.getMessage());
+        }
     }
 }
