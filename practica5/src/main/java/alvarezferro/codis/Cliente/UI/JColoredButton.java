@@ -5,7 +5,12 @@ import java.awt.*;
 
 public class JColoredButton extends JButton{
 
-    Color color = Color.PINK;
+    Color color = Color.CYAN;
+
+    public JColoredButton(){
+        super();
+        setContentAreaFilled(false);
+    }
 
     public JColoredButton(String text){
         super(text);
@@ -36,5 +41,10 @@ public class JColoredButton extends JButton{
         g2.dispose();
 
         super.paintComponent(g);
+    }
+
+    protected void changeColor(Color color) {
+        this.color = color;
+        repaint();
     }
 }

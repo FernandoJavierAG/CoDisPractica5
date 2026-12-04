@@ -82,7 +82,7 @@ public class VentanaSolicitudes extends JFrame {
         panelOperaciones.add(botonAceptar);
 
         panelOperaciones.add(Box.createRigidArea(new Dimension(10, 5)));
-        botonRechazar = new JColoredButton("Rechazar");
+        botonRechazar = new JColoredButton("Rechazar",Color.PINK);
         botonRechazar.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 rechazarSolicitud();

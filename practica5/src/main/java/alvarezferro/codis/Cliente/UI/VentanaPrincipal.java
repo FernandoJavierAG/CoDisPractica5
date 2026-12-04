@@ -16,7 +16,7 @@ import alvarezferro.codis.Cliente.Cliente;
 public class VentanaPrincipal extends JFrame {
     SignUpHandlerInterface servidor; CallbackHandlerInterface cliente;
 
-    ArrayList<JButton> amigos;
+    ArrayList<JColoredButton> amigosEnLinea;
     ArrayList<String> ultimosConectados,ultimosDesconectados,ultimasRecibidas,ultimasAceptadas;
 
     HashMap<String, VentanaChat> chatsAbiertos;
@@ -24,6 +24,8 @@ public class VentanaPrincipal extends JFrame {
     JLabel mensajeInformativo1,ultimasConexiones,ultimasDesconexiones;
     JButton botonModificarContrasena,botonConsultarSolicitudes,botonCerrarSesion,botonEliminarAmistad;
     int altoVentana,anchoVentana;
+
+    //Personalizar la operación de cerrado es lo más importante. También hay que eliminar las ventanas cerradas del chatsAbiertos
 
     //Nuevo plan de ventana:
     //  --> TabbedPane con pestañas a la derecha y colores dependiendo de si está o no en línea y si tiene mensajes pendientes
@@ -44,19 +46,17 @@ public class VentanaPrincipal extends JFrame {
         setLocationRelativeTo(null);
         getContentPane().setLayout(new GridBagLayout());
 
-        amigos = new ArrayList<>();
+        amigosEnLinea = new ArrayList<>();
         for(String amigo : Cliente.getAmigos()) {
-            JButton botonInicioChat = new JButton();
+            JColoredButton botonInicioChat = new JColoredButton();
             botonInicioChat.setText(amigo);
             botonInicioChat.addActionListener(new ActionListener() {
                 public void actionPerformed(ActionEvent e) {
-                    JOptionPane.showMessageDialog(null,
-                    "Si ves esto, todo va bien");
-                    JButton botonPulsado = (JButton) e.getSource();
+                    JColoredButton botonPulsado = (JColoredButton) e.getSource();
                     iniciarChat(botonPulsado.getText());
                 }
             });
-            amigos.add(botonInicioChat);
+            amigosEnLinea.add(botonInicioChat);
         }
 
         chatsAbiertos = new HashMap<>();
@@ -106,10 +106,7 @@ public class VentanaPrincipal extends JFrame {
 
         disponerChats();
 
-        //pestanas.setBackgroundAt(1, Color.PINK);
-
         pack();
-        //setResizable(false);
         setVisible(true);
     }
 
@@ -123,7 +120,13 @@ public class VentanaPrincipal extends JFrame {
 
     private void iniciarChat(String interlocutor) {
         try {
-            chatsAbiertos.put(interlocutor, new VentanaChat(Cliente.getAmigo(interlocutor)));
+            //if(chatsAbiertos.get(interlocutor) == null)
+                chatsAbiertos.put(interlocutor, new VentanaChat(Cliente.getAmigo(interlocutor)));
+            for(JColoredButton botonInicioChat : amigosEnLinea) {
+                if(botonInicioChat.getText().equals(interlocutor)){
+                    botonInicioChat.changeColor(Color.CYAN);
+                }
+            }
         } catch (RemoteException  err) {
             System.out.println("Error al iniciar un chat con "+interlocutor+".\n\t"+err.getMessage());
             return;
@@ -133,25 +136,29 @@ public class VentanaPrincipal extends JFrame {
     public void recibirMensaje(String interlocutor, String mensaje)  {
         VentanaChat ventanaInterlocutor = chatsAbiertos.get(interlocutor);
 
-        if(ventanaInterlocutor == null)
-            ;// Pendiente - Notificacion si nos envian 
+        if(ventanaInterlocutor == null) {
+            for(JColoredButton botonInicioChat : amigosEnLinea) {
+                if(botonInicioChat.getText().equals(interlocutor)){
+                    botonInicioChat.changeColor(Color.YELLOW);
+                }
+            }
+        }
+            
 
         if(ventanaInterlocutor != null)
             ventanaInterlocutor.recibirMensaje(mensaje);
     }
 
     public void addAmigoEnLinea(String amigo) {
-        JButton botonInicioChat = new JButton();
+        JColoredButton botonInicioChat = new JColoredButton();
         botonInicioChat.setText(amigo);
         botonInicioChat.addActionListener(new ActionListener() {
                 public void actionPerformed(ActionEvent e) {
-                    JOptionPane.showMessageDialog(null,
-                    "Si ves esto, todo va bien");
                     JButton botonPulsado = (JButton) e.getSource();
                     iniciarChat(botonPulsado.getText());
                 }
             });
-        amigos.add(botonInicioChat);
+        amigosEnLinea.add(botonInicioChat);
         ultimosConectados.add(amigo);
         if(ultimosConectados.size()>5)
             ultimosConectados.remove(0);
@@ -159,9 +166,9 @@ public class VentanaPrincipal extends JFrame {
     }
 
     public void removeAmigoEnLinea(String amigo) {
-        for(JButton botonInicioChat : amigos) {
+        for(JColoredButton botonInicioChat : amigosEnLinea) {
             if(botonInicioChat.getText().equals(amigo)){
-                amigos.remove(botonInicioChat);
+                amigosEnLinea.remove(botonInicioChat);
                 ultimosDesconectados.add(amigo);
                 if(ultimosDesconectados.size()>5)
                     ultimosDesconectados.remove(0);
@@ -182,7 +189,7 @@ public class VentanaPrincipal extends JFrame {
         c.gridy = 0;
         add(mensajeInformativo1,c);
         c.gridy++;
-        for(JButton botonInicioChat : amigos) {
+        for(JColoredButton botonInicioChat : amigosEnLinea) {
             add(botonInicioChat, c);
             c.gridy++;
             if(c.gridy == 6) {
