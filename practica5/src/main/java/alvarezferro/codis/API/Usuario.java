@@ -3,11 +3,18 @@ package alvarezferro.codis.API;
 import java.io.Serializable;
 import java.rmi.RemoteException;
 
+import javax.crypto.SecretKey;
+
 public class Usuario implements Serializable {
-    private String userName;
-    private CallbackHandlerInterface referencia;
+    private final String userName;
+    private final CallbackHandlerInterface referencia;
 
     public Usuario(String userName, CallbackHandlerInterface referencia) {
+        this.userName = userName;
+        this.referencia = referencia;
+    }
+
+    public Usuario(String userName, CallbackHandlerInterface referencia, SecretKey clave) {
         this.userName = userName;
         this.referencia = referencia;
     }
@@ -18,21 +25,5 @@ public class Usuario implements Serializable {
 
     public CallbackHandlerInterface getReferencia() {
         return referencia;
-    }
-
-    public void notificarInicioSesion(Usuario usuario) throws RemoteException {    
-        referencia.notificarInicioSesion(usuario);
-    }
-
-    public void notificarCierreSesion(String usuario) throws RemoteException {    
-        referencia.notificarCierreSesion(usuario);
-    }
-
-    public void notificarSolicitudAmistad(String solicitante) throws RemoteException {
-        referencia.notificarSolicitudAmistad(solicitante);
-    }
-
-    public void notificarSolicitudAceptada(String destinatario) throws RemoteException {
-        referencia.notificarSolicitudAceptada(destinatario);
     }
 }

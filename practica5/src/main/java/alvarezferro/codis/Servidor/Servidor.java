@@ -15,6 +15,7 @@ import java.util.Scanner;
 import java.util.Set;
 
 import alvarezferro.codis.Servidor.BBDD.FachadaBaseDatos;
+import alvarezferro.codis.API.Encriptado;
 import alvarezferro.codis.API.Red;
 import alvarezferro.codis.API.Usuario;
 import alvarezferro.codis.API.Excepciones.ServerException;
@@ -56,7 +57,7 @@ public class Servidor {
         Scanner entrada = new Scanner(System.in);
         System.out.println("Servidor listo y emitiendo. Introduzca \"exit\" para salir.");
         logMessage("Servidor iniciado.\n");
-
+        
         while(true) 
             if(entrada.nextLine().equals("exit")) {
                 freeResources();
@@ -159,6 +160,41 @@ public class Servidor {
         return resultado;
     }
 
+    protected static void notificarSolicitudesPendientes(Usuario usuario) {
+        try {
+        Set<String> solicitudesPendientes = fbdd.getSolicitudesPendientes(usuario.getUserName());;
+        for(String solicitante : solicitudesPendientes) 
+                usuario.getReferencia().notificarSolicitudAmistad(solicitante);
+        } catch(RemoteException | ServerException err) {}
+    }
+
+    protected static void notificarCierreSesion(String usuario) {
+
+       logMessage("Notificando el cierre de sesion de "+usuario+"...");
+
+       Set<String> amigos;
+        try {
+            amigos = objetoServidor.getAmigos(usuario);
+        } catch(ServerException err) {
+            logMessage("Error de servidor al notificar el inicio de sesion de "+usuario+".");
+            return;
+        }
+
+        for(String amigo : amigos) {
+            try {
+                Usuario amigoUsr;
+                if((amigoUsr =getUsuario(amigo)) != null) {
+                    amigoUsr.getReferencia().notificarCierreSesion(usuario);
+                   logMessage("\t Notificacion de cierre de sesion enviada a "+amigo);
+                }
+            } catch(RemoteException err) {
+               logMessage("Usuario "+amigo+" no accesible a la hora de notificar cierre de sesion.");
+            }
+        }
+
+       removeUsuario(usuario);
+    }
+
     private static void freeResources() {
         if(registroRMI == null)
             return;
@@ -181,57 +217,4 @@ public class Servidor {
         
     }
 
-    // Funciones de sistema  ----------------------------------
-
-    protected static void notificarInicioSesion(Usuario usuario) {
-
-       logMessage("Notificando el inicio de sesion de "+usuario.getUserName()+"...");
-        
-        Set<String> amigos;
-        try {
-            amigos = objetoServidor.getAmigos(usuario.getUserName());
-        } catch(ServerException err) {
-            logMessage("Error de servidor al notificar el inicio de sesion de "+usuario.getUserName()+".");
-            return;
-        }
-
-        for(String amigo : amigos) {
-            try {
-                Usuario amigoUsr;
-                if((amigoUsr =getUsuario(amigo)) != null) {
-                    amigoUsr.notificarInicioSesion(usuario);
-                   logMessage("\t Notificacion de inicio de sesion enviada a "+amigo);
-                }
-            } catch(RemoteException err) {
-               logMessage("Usuario "+amigo+" no accesible a la hora de notificar inicio de sesion.");
-            }
-        }
-    }
-
-    protected static void notificarCierreSesion(String usuario) {
-
-       logMessage("Notificando el cierre de sesion de "+usuario+"...");
-
-       Set<String> amigos;
-        try {
-            amigos = objetoServidor.getAmigos(usuario);
-        } catch(ServerException err) {
-            logMessage("Error de servidor al notificar el inicio de sesion de "+usuario+".");
-            return;
-        }
-
-        for(String amigo : amigos) {
-            try {
-                Usuario amigoUsr;
-                if((amigoUsr =getUsuario(amigo)) != null) {
-                    amigoUsr.notificarCierreSesion(usuario);
-                   logMessage("\t Notificacion de cierre de sesion enviada a "+amigo);
-                }
-            } catch(RemoteException err) {
-               logMessage("Usuario "+amigo+" no accesible a la hora de notificar cierre de sesion.");
-            }
-        }
-
-       removeUsuario(usuario);
-    }
 }

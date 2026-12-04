@@ -5,20 +5,21 @@ import java.awt.*;
 import java.awt.event.*;
 import java.rmi.RemoteException;
 
-import alvarezferro.codis.API.MessageHandlerInterface;
+import alvarezferro.codis.API.Encriptado;
+import alvarezferro.codis.API.Usuario;
 import alvarezferro.codis.Cliente.Cliente;
 
 public class VentanaChat extends JFrame {
-    MessageHandlerInterface interlocutor;
+    Usuario interlocutor;
     JTextPane panelMensajesRecibidos;
     JTextField campoMensaje;
     JButton botonEnvio;
 
-    public VentanaChat(MessageHandlerInterface interlocutor, String nombreInterlocutor) throws RemoteException {
+    public VentanaChat(Usuario interlocutor) throws RemoteException {
         this.interlocutor = interlocutor;
 
         //Se inicializan las características generales de la ventana
-        setTitle("Conversación con "+nombreInterlocutor);
+        setTitle("Conversación con "+interlocutor.getUserName());
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setPreferredSize(new Dimension(300,600));
@@ -32,7 +33,7 @@ public class VentanaChat extends JFrame {
         //El panel de mensajes ocupa dos filas y tres columnas
         panelMensajesRecibidos = new JTextPane();
         panelMensajesRecibidos.setEditable(false);
-        panelMensajesRecibidos.setText(Cliente.getChatLog(nombreInterlocutor));
+        panelMensajesRecibidos.setText(Cliente.getChatLog(interlocutor.getUserName()));
         c.gridx = 0;
         c.gridy = 0;
         c.gridheight = 2;
@@ -79,7 +80,8 @@ public class VentanaChat extends JFrame {
 
     public void enviarMensaje(String mensaje) {
         try {
-            interlocutor.enviarMensaje(mensaje);
+            byte[] mensajeEncriptado = Encriptado.cifrar(mensaje, Cliente.getClave(interlocutor.getUserName()));
+            interlocutor.getReferencia().enviarMensaje(Cliente.getUsuario(), mensajeEncriptado);
             campoMensaje.setText("");
         } catch(RemoteException err) {
             JOptionPane.showMessageDialog(null,

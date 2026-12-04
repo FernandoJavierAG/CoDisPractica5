@@ -4,8 +4,9 @@ import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.Set;
 
+import javax.crypto.SecretKey;
+
 import alvarezferro.codis.API.CallbackHandlerInterface;
-import alvarezferro.codis.API.MessageHandlerInterface;
 import alvarezferro.codis.API.Usuario;
 import alvarezferro.codis.Cliente.UI.VentanaPrincipal;
 
@@ -18,14 +19,6 @@ public class CallbackHandler extends UnicastRemoteObject implements CallbackHand
 
     public CallbackHandler() throws RemoteException {
         
-    }
-
-    public void notificarInicioSesion(Usuario usuario) {
-        Cliente.addAmigo(usuario);
-        ventanaPrincipal.addAmigoEnLinea(usuario.getUserName());
-        ventanaPrincipal.disponerChats();
-        
-        //ventanaPrincipal.notificarInicioSesion(usuario.getUserName());   
     }
 
     public void notificarCierreSesion(String usuario) {
@@ -44,20 +37,17 @@ public class CallbackHandler extends UnicastRemoteObject implements CallbackHand
 
     }
 
-    public void conectarAmigos(Usuario amigo) {
-        Cliente.addAmigo(amigo);
+    public void conectarAmigo(Usuario amigo, SecretKey clave) {
+        Cliente.addAmigo(amigo, clave);
+
+        if(ventanaPrincipal != null) {
+            ventanaPrincipal.addAmigoEnLinea(amigo.getUserName());
+            ventanaPrincipal.disponerChats();
+        }
     }
 
-    public void conectarAmigos(Set<Usuario> amigos) {
-        for(Usuario amigo : amigos)
-            Cliente.addAmigo(amigo);
-    }
-
-
-    public MessageHandlerInterface iniciarChat(String interlocutor) throws RemoteException {
-        Cliente.iniciarChat(interlocutor);
-
-        return new MessageHandler(interlocutor);
+    public void enviarMensaje(String remitente, byte[] mensajeEncriptado) {
+        Cliente.recibirMensaje(remitente, mensajeEncriptado);
     }
 
 }

@@ -4,8 +4,10 @@ import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.Set;
 
+import javax.crypto.SecretKey;
+
 import alvarezferro.codis.API.CallbackHandlerInterface;
-import alvarezferro.codis.API.MessageHandlerInterface;
+import alvarezferro.codis.API.Encriptado;
 import alvarezferro.codis.API.SignUpHandlerInterface;
 import alvarezferro.codis.API.Usuario;
 import alvarezferro.codis.API.Excepciones.AuthException;
@@ -58,28 +60,35 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         autenticarUsuario(userName, password);
 
         Usuario nuevoUsuario = new Usuario(userName, cliente);
-        Servidor.addUsuario(nuevoUsuario);
-        Servidor.notificarInicioSesion(nuevoUsuario);        
+        Servidor.addUsuario(nuevoUsuario);       
+        Servidor.notificarSolicitudesPendientes(nuevoUsuario);        
 
-        Set<String> solicitudesPendientes = fbdd.getSolicitudesPendientes(userName);;
-        for(String solicitante : solicitudesPendientes) {
+        Set<String> amigos = getAmigos(userName);
+
+        for(String amigo : amigos) {
+            Usuario usrAmigo = Servidor.getUsuario(amigo);
+            
+            if(usrAmigo == null) // no está en linea
+                continue;
+
+            SecretKey clavePrivada = Encriptado.generarClave();
+        
             try {
-                nuevoUsuario.notificarSolicitudAmistad(solicitante);
-            } catch(RemoteException err) {}
-        }
-
-        Set<Usuario> amigos = Servidor.getUsuarios(getAmigos(userName));
-
-        for(int i = 1; i <= 3; i++) try {
-            Servidor.logMessage("Conectando con los amigos de "+userName+"...");
-            cliente.conectarAmigos(amigos);
-            Servidor.logMessage("Conexion exitosa con los amigos de "+userName+"...");
-            break;
-        } catch(RemoteException err) {
-            if(i != 3)
-                Servidor.logMessage("Error al notificar amistades a "+userName+"\n\t"+err.getMessage()+". Reintentando...");
-            else
-                Servidor.logMessage("No se pudo comunicar amistades a "+userName);
+                nuevoUsuario.getReferencia().conectarAmigo(usrAmigo, clavePrivada);
+            } catch(RemoteException err) {
+                Servidor.logMessage("Error de conexion con el nuevo usuario. Abortando...");
+                Servidor.removeUsuario(userName);
+                Servidor.notificarCierreSesion(userName);
+                throw new ServerException("El servidor no pudo comunicarse con el cliente.");
+            }
+        
+            try {
+                usrAmigo.getReferencia().conectarAmigo(nuevoUsuario, clavePrivada);
+            } catch (RemoteException err) {
+                Servidor.logMessage("Error al conectar con el amigo "+ amigo+". Continuando...");
+                continue;
+            }
+            
         }
     }
 
@@ -89,11 +98,8 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         autenticarUsuario(userName, password);
 
         Servidor.notificarCierreSesion(userName);
-
         Servidor.removeUsuario(userName);
     }
-
-    
 
     public void enviarSolicitudAmistad(String userName, String password, String destinatario) 
         throws ServerException, AuthException, ForbiddenActionException
@@ -106,7 +112,7 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
 
         if(usrDestinatario != null) { // Esta en linea en este momento.
             try {
-                usrDestinatario.notificarSolicitudAmistad(userName);
+                usrDestinatario.getReferencia().notificarSolicitudAmistad(userName);
             } catch(RemoteException err) {
                 Servidor.logMessage("\tNo se ha podido notificar la solicitud:\n\t\t"+err.getMessage());
             } // La ignoramos. Ya sera notificado la proxima vez que inicie sesión.
@@ -126,13 +132,21 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
 
         Usuario usrSolicitante = Servidor.getUsuario(solicitante);
         Usuario usrDestinatario = Servidor.getUsuario(userName);
+        if(usrSolicitante != null) {
+            try {
+                usrSolicitante.getReferencia().notificarSolicitudAceptada(userName);
+            } catch(RemoteException err) {
+                Servidor.logMessage("\tNo se ha podido notificar la aceptacion:\n\t\t"+err.getMessage());
+            }
+        }
 
-        try {
-        if(usrSolicitante != null)
-            usrSolicitante.notificarInicioSesion(usrDestinatario);
-        if(usrDestinatario != null)
-            usrDestinatario.notificarInicioSesion(usrSolicitante);
-        } catch(RemoteException err) {}        
+        if(usrSolicitante != null && usrDestinatario != null) { // Ambos en linea.
+            SecretKey clavePrivada = Encriptado.generarClave();
+            try {
+                usrSolicitante.getReferencia().conectarAmigo(usrDestinatario, clavePrivada);
+                usrDestinatario.getReferencia().conectarAmigo(usrSolicitante, clavePrivada);
+            } catch(RemoteException err) {}        
+        }
     }
 
     public void rechazarSolicitudAmistad(String userName, String password, String solicitante) 
@@ -174,27 +188,4 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
             usrAmigo.getReferencia().notificarCierreSesion(usrSolicitante.getUserName());
         } catch(RemoteException err) {}       
     }
-
-    public MessageHandlerInterface iniciarChat(String userName, String password, String interlocutor) 
-        throws ServerException, AuthException, ForbiddenActionException
-    {
-        autenticarUsuario(userName, password);
-
-        if(!getAmigos(userName).contains(interlocutor))
-            throw new ForbiddenActionException("El usuario con el que se desea iniciar un chat no es amigo del solicitante");
-
-        Servidor.logMessage("Inciando chat entre "+ userName +" con contraseña "+ interlocutor);
-        
-
-        Usuario usrInterlocutor = Servidor.getUsuario(interlocutor);
-        if(usrInterlocutor == null)
-            return null;
-
-        try {
-            return usrInterlocutor.getReferencia().iniciarChat(userName);
-        } catch(RemoteException err) {
-            return null;
-        }
-    }
-
 }

@@ -9,11 +9,12 @@ import java.rmi.registry.Registry;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Scanner;
 import java.util.Set;
 
+import javax.crypto.SecretKey;
 import javax.swing.JOptionPane;
-
-import alvarezferro.codis.API.CallbackHandlerInterface;
+import alvarezferro.codis.API.Encriptado;
 import alvarezferro.codis.API.Red;
 import alvarezferro.codis.API.SignUpHandlerInterface;
 import alvarezferro.codis.API.Usuario;
@@ -29,11 +30,11 @@ public class Cliente {
 
     private static SignUpHandlerInterface servidor;
 
-    private static HashMap<String, CallbackHandlerInterface> amigos;
+    private static HashMap<String, Usuario> amigos;
+    private static HashMap<String, SecretKey> claves;
     private static HashMap<String, MessageLog> chatLogs;
 
     private static VentanaPrincipal ventana;
-    private static CallbackHandler nuestraReferencia;
 
     private static String nuestroUsuario,nuestraContrasena;
     private static ArrayList<String> solicitudes;
@@ -50,12 +51,25 @@ public class Cliente {
         chatLogs = new HashMap<>();
         amigos = new HashMap<>();
         solicitudes = new ArrayList<>();
+        claves = new HashMap<>();
 
         if(servidor == null || amigos == null) {
             return;
         }
 
         new InicioSesion(servidor);
+
+        java.util.Scanner entrada = new java.util.Scanner(System.in);
+        entrada.nextLine();
+        String mensaje = "Probando probando";
+        javax.crypto.SecretKey clave = Encriptado.generarClave();
+        byte[] encriptado = Encriptado.cifrar(mensaje, clave);
+
+        claves.put("Manuel", clave);
+        recibirMensaje("Manuel", encriptado);
+        
+        entrada.nextLine();
+        entrada.nextLine();
     }
 
     private static FileWriter startLogging() {
@@ -102,9 +116,13 @@ public class Cliente {
         return servidor;
     }
 
-    public static void addAmigo(Usuario amigo) {
-        logMessage("Añadiendo amigo!");
-        amigos.put(amigo.getUserName(), amigo.getReferencia());
+    public static void addAmigo(Usuario amigo, SecretKey clave) {
+        amigos.put(amigo.getUserName(), amigo);
+        claves.put(amigo.getUserName(), clave);
+    }
+
+    public static Usuario getAmigo(String username) {
+        return amigos.get(username);
     }
 
     public static void removeAmigo(String amigo) {
@@ -131,6 +149,10 @@ public class Cliente {
         return amigos.keySet();
     }
 
+    public static SecretKey getClave(String amigo) {
+        return claves.get(amigo);
+    }
+
     public static void setVentanaPrincipal(VentanaPrincipal ventanaPrincipal) {
         ventana = ventanaPrincipal;
     }
@@ -145,12 +167,17 @@ public class Cliente {
         } catch(IOException err) {} // Ignoramos.
     }
 
-    public static void iniciarChat(String interlocutor) {
-        chatLogs.put(interlocutor, new MessageLog(LOG_SIZE));
-    }
+    public static void recibirMensaje(String interlocutor, byte[] mensajeEncriptado) {
+        String mensaje = Encriptado.descifrar(mensajeEncriptado, claves.get(interlocutor));
 
-    public static void recibirMensaje(String interlocutor, String mensaje) {
-        chatLogs.get(interlocutor).add(mensaje);
+        MessageLog log = chatLogs.get(interlocutor);
+        
+        if(log == null) {
+            log = new MessageLog(LOG_SIZE);
+            chatLogs.put(interlocutor, log);
+        }
+
+        log.add(mensaje);
         ventana.recibirMensaje(interlocutor, mensaje);
     }
 
