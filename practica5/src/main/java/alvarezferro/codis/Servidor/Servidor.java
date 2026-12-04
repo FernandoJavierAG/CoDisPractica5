@@ -160,6 +160,13 @@ public class Servidor {
         return resultado;
     }
 
+    protected static void notificarSolicitudesPendientes(Usuario usuario) {
+        try {
+        Set<String> solicitudesPendientes = fbdd.getSolicitudesPendientes(usuario.getUserName());;
+        for(String solicitante : solicitudesPendientes) 
+                usuario.getReferencia().notificarSolicitudAmistad(solicitante);
+        } catch(RemoteException | ServerException err) {}
+    }
 
     protected static void notificarCierreSesion(String usuario) {
 
