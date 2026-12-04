@@ -6,6 +6,8 @@ import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Scanner;
 import java.util.Set;
@@ -35,6 +37,7 @@ public class Cliente {
     private static VentanaPrincipal ventana;
 
     private static String nuestroUsuario,nuestraContrasena;
+    private static ArrayList<String> solicitudes;
 
     public static void main(String[] args) {
 
@@ -47,6 +50,7 @@ public class Cliente {
 
         chatLogs = new HashMap<>();
         amigos = new HashMap<>();
+        solicitudes = new ArrayList<>();
         claves = new HashMap<>();
 
         if(servidor == null || amigos == null) {
@@ -183,6 +187,18 @@ public class Cliente {
             return logInterlocutor.getFullLog();
         else 
             return "";
+    }
+
+    public static void addSolicitud(String solicitante) {
+        solicitudes.add(solicitante);
+    }
+
+    public static ArrayList<String> getSolicitudes() {
+        return solicitudes;
+    }
+
+    public static void removeSolicitud(String solicitante) {
+        solicitudes.remove(solicitante);
     }
 
 }

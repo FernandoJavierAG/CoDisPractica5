@@ -68,7 +68,7 @@ public class Servidor {
         freeResources();
     }
 
-    // FUNCIONES PROPRIAS ----------------------------------
+    // Funciones proprias  ----------------------------------
 
     private static FileWriter startLogging() {
         FileWriter logWriter;
@@ -125,6 +125,42 @@ public class Servidor {
         return objetoServidor;
     }
 
+    public static void logMessage(String message) {
+        if(logWriter == null)
+            return;
+
+        try {
+            logWriter.write(message+"\n");
+            logWriter.flush();
+        } catch(IOException err) {} // Ignoramos.
+    }
+
+    protected static void addUsuario(Usuario usuario) {
+        Usuarios.put(usuario.getUserName(), usuario);
+
+        logMessage("Usuario "+usuario.getUserName()+" en linea.");
+    }
+
+    protected static void removeUsuario(String usuario) {
+        Usuarios.remove(usuario);
+    }
+
+    protected static Usuario getUsuario(String userName) {
+        return Usuarios.get(userName);
+    }
+
+    protected static Set<Usuario> getUsuarios(Set<String> userNames) {
+        Set<Usuario> resultado = new HashSet<>();
+
+        for(String username : userNames) {
+            Usuario usr;
+            if((usr=Usuarios.get(username)) != null)
+                resultado.add(usr);
+        }
+        return resultado;
+    }
+
+
     protected static void notificarCierreSesion(String usuario) {
 
        logMessage("Notificando el cierre de sesion de "+usuario+"...");
@@ -152,28 +188,6 @@ public class Servidor {
        removeUsuario(usuario);
     }
 
-    protected static void notificarSolicitudesPendientes(Usuario usuario) {
-        try {
-        Set<String> solicitudesPendientes = fbdd.getSolicitudesPendientes(usuario.getUserName());;
-        for(String solicitante : solicitudesPendientes) 
-                usuario.getReferencia().notificarSolicitudAmistad(solicitante);
-        } catch(RemoteException | ServerException err) {}
-    }
-
-    protected static void addUsuario(Usuario usuario) {
-        Usuarios.put(usuario.getUserName(), usuario);
-
-        logMessage("Usuario "+usuario.getUserName()+" en linea.");
-    }
-
-    protected static void removeUsuario(String usuario) {
-        Usuarios.remove(usuario);
-    }
-
-    protected static Usuario getUsuario(String userName) {
-        return Usuarios.get(userName);
-    }
-
     private static void freeResources() {
         if(registroRMI == null)
             return;
@@ -196,13 +210,4 @@ public class Servidor {
         
     }
 
-    public static void logMessage(String message) {
-        if(logWriter == null)
-            return;
-
-        try {
-            logWriter.write(message+"\n");
-            logWriter.flush();
-        } catch(IOException err) {} // Ignoramos.
-    }
 }

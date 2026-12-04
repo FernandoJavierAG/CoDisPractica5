@@ -37,4 +37,15 @@ public interface SignUpHandlerInterface extends Remote {
     public void aceptarSolicitudAmistad(String userName, String password, String solicitante) 
         throws RemoteException, ServerException, AuthException, ForbiddenActionException;
 
+    // Funcion que llama un cliente para rechazar la solicitud de amistad entrante que le envió 'solicitante'
+    public void rechazarSolicitudAmistad(String userName, String password, String solicitante) 
+        throws RemoteException, ServerException, AuthException, ForbiddenActionException;
+
+    // funcion que llama un cliente para retirar la solicitud de amistad que envió a 'destinatario'
+    public void cancelarSolicitudAmistad(String userName, String password, String destinatario) 
+        throws RemoteException, ServerException, AuthException, ForbiddenActionException;
+
+    // Funcion que llama un cliente para romper la relación de amistad con 'amigo'
+    public void eliminarAmistad(String userName, String password, String amigo) 
+        throws RemoteException, ServerException, AuthException, ForbiddenActionException;
 }

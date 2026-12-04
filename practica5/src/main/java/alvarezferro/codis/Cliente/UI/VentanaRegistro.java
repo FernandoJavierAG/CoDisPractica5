@@ -13,7 +13,8 @@ import alvarezferro.codis.API.Excepciones.ServerException;
 public class VentanaRegistro extends JDialog {
     SignUpHandlerInterface servidor;
     JLabel etiquetaUsuario,etiquetaContrasena,etiquetaRepetirContrasena;
-    JTextField campoUsuario,campoContrasena,campoRepetirContrasena;
+    JTextField campoUsuario;
+    JPasswordField campoContrasena,campoRepetirContrasena;
     JButton botonConfirmacion;
 
 
@@ -49,7 +50,7 @@ public class VentanaRegistro extends JDialog {
         c.gridx = 0;
         c.gridy = 1;
         add(etiquetaContrasena,c);
-        campoContrasena = new JTextField();
+        campoContrasena = new JPasswordField();
         c.gridx = 1;
         c.gridy = 1;
         add(campoContrasena,c);
@@ -60,7 +61,7 @@ public class VentanaRegistro extends JDialog {
         c.gridx = 0;
         c.gridy = 2;
         add(etiquetaRepetirContrasena,c);
-        campoRepetirContrasena = new JTextField();
+        campoRepetirContrasena = new JPasswordField();
         c.gridx = 1;
         c.gridy = 2;
         add(campoRepetirContrasena,c);
@@ -72,14 +73,15 @@ public class VentanaRegistro extends JDialog {
         c.gridy = 3;
         botonConfirmacion.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                JOptionPane.showMessageDialog(null,
-                "Si ves esto, todo va bien");
-                if(campoContrasena.getText().equals(campoRepetirContrasena.getText()))
-                    inscribirUsuario(campoUsuario.getText(), campoContrasena.getText());
+                String contrasena = new String(campoContrasena.getPassword());
+                String contrasenaRepetida = new String(campoRepetirContrasena.getPassword());
+                if(contrasena.equals(contrasenaRepetida))
+                    inscribirUsuario(campoUsuario.getText(),contrasena);
                 else
-                    JOptionPane.showMessageDialog(null,"Nombre de usuario ocupado"); 
+                    JOptionPane.showMessageDialog(null,"Las contraseñas no son iguales"); 
             }
         });
+        getRootPane().setDefaultButton(botonConfirmacion);
         add(botonConfirmacion,c);
         
         pack();

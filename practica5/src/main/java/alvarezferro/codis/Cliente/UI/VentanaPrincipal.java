@@ -23,7 +23,16 @@ public class VentanaPrincipal extends JFrame {
 
     JLabel ultimasConexiones,ultimasDesconexiones;
     JButton botonModificarContrasena,botonConsultarSolicitudes;
+    //JButton cerrarSesion
+    //JButton eliminarAmigo
     int altoVentana,anchoVentana;
+
+    //Nuevo plan de ventana:
+    //  --> TabbedPane con pestañas a la derecha y colores dependiendo de si está o no en línea y si tiene mensajes pendientes
+    //  --> Integrar VentanaChat dentro de las pestaña
+    //  --> Un resumen de actividad más detallado, notificando la llegada de solicitudes de amistad y aceptaciones recientes
+    //  --> Personalizar la operación de cierre para cerrar sesión en el servidor antes de salir del programa
+    //  --> Si sobra tiempo, quizás un modo oscuro?
 
 
     public VentanaPrincipal(SignUpHandlerInterface servidor, CallbackHandlerInterface cliente) {
@@ -33,7 +42,7 @@ public class VentanaPrincipal extends JFrame {
 
         //Se inicializan las características generales de la ventana
         setTitle("Ventana principal");
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         getContentPane().setLayout(new GridBagLayout());
 
@@ -63,8 +72,6 @@ public class VentanaPrincipal extends JFrame {
         botonModificarContrasena.setText("Modificar contrasena");
         botonModificarContrasena.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                JOptionPane.showMessageDialog(null,
-                "Si ves esto, todo va bien");
                 new ModificacionContrasena(servidor);
             }
         });
@@ -73,13 +80,13 @@ public class VentanaPrincipal extends JFrame {
         botonConsultarSolicitudes.setText("Consultar solicitudes de amistad");
         botonConsultarSolicitudes.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                JOptionPane.showMessageDialog(null,
-                "Si ves esto, todo va bien");
                 new VentanaSolicitudes(servidor);
             }
         });
 
         disponerChats();
+
+        //pestanas.setBackgroundAt(1, Color.PINK);
 
         pack();
         //setResizable(false);
