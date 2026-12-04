@@ -3,6 +3,7 @@ package alvarezferro.codis.Cliente.UI;
 import java.rmi.RemoteException;
 
 import javax.swing.*;
+
 import java.awt.*;
 import java.awt.event.*;
 
@@ -15,7 +16,8 @@ import alvarezferro.codis.Cliente.Cliente;
 public class InicioSesion extends JDialog {
     SignUpHandlerInterface servidor;
     JLabel etiquetaUsuario,etiquetaContrasena;
-    JTextField campoUsuario,campoContrasena;
+    JTextField campoUsuario;
+    JPasswordField campoContrasena;
     JButton botonConfirmacion,botonRegistro;
 
 
@@ -51,7 +53,7 @@ public class InicioSesion extends JDialog {
         c.gridx = 0;
         c.gridy = 1;
         add(etiquetaContrasena,c);
-        campoContrasena = new JTextField();
+        campoContrasena = new JPasswordField();
         c.gridx = 1;
         c.gridy = 1;
         add(campoContrasena,c);
@@ -63,11 +65,10 @@ public class InicioSesion extends JDialog {
         c.gridy = 2;
         botonConfirmacion.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                JOptionPane.showMessageDialog(null,
-                "Si ves esto, todo va bien");
-                conectarUsuario(campoUsuario.getText(), campoContrasena.getText());
+                conectarUsuario(campoUsuario.getText(), new String(campoContrasena.getPassword()));
             }
         });
+        getRootPane().setDefaultButton(botonConfirmacion);
         add(botonConfirmacion,c);
 
         //Cuarta fila: Botón de registro
@@ -77,16 +78,12 @@ public class InicioSesion extends JDialog {
         c.gridy = 3;
         botonRegistro.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                JOptionPane.showMessageDialog(null,
-                "Si ves esto, todo va bien");
                 setVisible(false);
                 new VentanaRegistro(servidor);
                 setVisible(true);
             }
         });
         add(botonRegistro,c);
-
-
         
         pack();
         setResizable(false);
@@ -109,10 +106,12 @@ public class InicioSesion extends JDialog {
             Cliente.setContrasena(password);
             cliente.setVentanaPrincipal(new VentanaPrincipal(servidor, cliente));
             this.dispose();
-        }  catch (RemoteException | ServerException err) {
-            System.out.println("Error al conectar cliente:\n\t"+err.getMessage());
-        } catch (AuthException err) {
-            System.out.println("Error de autenticación:\n\t"+err.getMessage());
+        }  catch(RemoteException | ServerException err){
+            JOptionPane.showMessageDialog(null,
+                "Fallo al comunicarse con el servidor:\n\t"+err.getMessage());
+        } catch(AuthException err) {
+            JOptionPane.showMessageDialog(null,
+                "Error de autenticación:\n\t"+err.getMessage());
         }
         
         return;

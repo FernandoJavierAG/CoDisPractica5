@@ -70,6 +70,7 @@ public class VentanaChat extends JFrame {
                 enviarMensaje(campoMensaje.getText());
             }
         });
+        getRootPane().setDefaultButton(botonEnvio);
         add(botonEnvio,c);
         
         pack();

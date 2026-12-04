@@ -4,7 +4,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.rmi.RemoteException;
-import java.util.ArrayList;
 
 import alvarezferro.codis.API.SignUpHandlerInterface;
 import alvarezferro.codis.API.Excepciones.AuthException;
@@ -18,7 +17,8 @@ public class VentanaSolicitudes extends JFrame {
     JPanel panel1,panel2;
     JList<String> listaSolicitudes;
     JLabel mensajeInformativo1,mensajeInformativo2;
-    JButton botonAceptar,botonRechazar,botonEnviar;
+    JColoredButton botonAceptar,botonRechazar;
+    JButton botonEnviar;
     JTextField campoUsuario;
 
     public VentanaSolicitudes(SignUpHandlerInterface servidor) {
@@ -56,9 +56,6 @@ public class VentanaSolicitudes extends JFrame {
                 botonRechazar.setEnabled(true);
             }
         });
-        //ArrayList<String> prueba = new ArrayList<>();
-        //prueba.add("Amigo1"); prueba.add("Amigo2");
-        //m.setElementos(prueba);
         m.setElementos(Cliente.getSolicitudes());
         if(m.getSize()<1) 
             listaSolicitudes.setEnabled(false);
@@ -75,11 +72,9 @@ public class VentanaSolicitudes extends JFrame {
         panelOperaciones.add(mensajeInformativo1);
 
         panelOperaciones.add(Box.createRigidArea(new Dimension(10, 5)));
-        botonAceptar = new JButton("Aceptar");
+        botonAceptar = new JColoredButton("Aceptar",Color.GREEN);
         botonAceptar.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                JOptionPane.showMessageDialog(null,
-                "Si ves esto, todo va bien");
                 aceptarSolicitud();
             }
         });
@@ -87,11 +82,9 @@ public class VentanaSolicitudes extends JFrame {
         panelOperaciones.add(botonAceptar);
 
         panelOperaciones.add(Box.createRigidArea(new Dimension(10, 5)));
-        botonRechazar = new JButton("Rechazar");
+        botonRechazar = new JColoredButton("Rechazar");
         botonRechazar.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                JOptionPane.showMessageDialog(null,
-                "Si ves esto, todo va bien");
                 rechazarSolicitud();
             }
         });
@@ -127,8 +120,6 @@ public class VentanaSolicitudes extends JFrame {
         botonEnviar = new JButton("Enviar");
         botonEnviar.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                JOptionPane.showMessageDialog(null,
-                "Si ves esto, todo va bien");
                 enviarSolicitud();
             }
         });
@@ -138,8 +129,6 @@ public class VentanaSolicitudes extends JFrame {
         panel2.add(Box.createVerticalGlue());
 
         pestanas.add("Enviadas",panel2);
-
-        //pestanas.setBackgroundAt(1, Color.PINK);
 
         add(pestanas);
 
@@ -154,6 +143,7 @@ public class VentanaSolicitudes extends JFrame {
             servidor.aceptarSolicitudAmistad(Cliente.getUsuario(),Cliente.getContrasena(),solicitante);
             m.borrarElemento(listaSolicitudes.getSelectedIndex());
             Cliente.removeSolicitud(solicitante);
+            mensajeInformativo1.setText("Ahora "+solicitante+"y tú sois amigos. Podéis empezar ya a conversar!");
         } catch(RemoteException | ServerException err){
             JOptionPane.showMessageDialog(null,
                 "Fallo al comunicarse con el servidor:\n\t"+err.getMessage());
@@ -167,12 +157,13 @@ public class VentanaSolicitudes extends JFrame {
     }
 
     private void rechazarSolicitud() {
-        /*ModeloListaSolicitudes m = (ModeloListaSolicitudes) listaSolicitudes.getModel();
+        ModeloListaSolicitudes m = (ModeloListaSolicitudes) listaSolicitudes.getModel();
         String solicitante = m.getElementAt(listaSolicitudes.getSelectedIndex());
         try {
             servidor.rechazarSolicitudAmistad(Cliente.getUsuario(),Cliente.getContrasena(),solicitante);
             m.borrarElemento(listaSolicitudes.getSelectedIndex());
             Cliente.removeSolicitud(solicitante);
+            mensajeInformativo1.setText("Has rechazado la solicitud de "+solicitante+"...");
         } catch(RemoteException | ServerException err){
             JOptionPane.showMessageDialog(null,
                 "Fallo al comunicarse con el servidor:\n\t"+err.getMessage());
@@ -182,12 +173,15 @@ public class VentanaSolicitudes extends JFrame {
         } catch(ForbiddenActionException err) {
             JOptionPane.showMessageDialog(null,
                 "Acción no permitida:\n\t"+err.getMessage());
-        }*/
+        }
     }
 
     private void enviarSolicitud() {
         try {
             servidor.enviarSolicitudAmistad(Cliente.getUsuario(),Cliente.getContrasena(),campoUsuario.getText());
+            JOptionPane.showMessageDialog(null,
+                "Le has enviado una solicitud de amistad a "+campoUsuario.getText()+". Responderá?");
+            campoUsuario.setText("");
         } catch(RemoteException | ServerException err){
             JOptionPane.showMessageDialog(null,
                 "Fallo al comunicarse con el servidor:\n\t"+err.getMessage());

@@ -15,6 +15,7 @@ public class JColoredButton extends JButton{
     public  JColoredButton(String text, Color color){
         super(text);
         setContentAreaFilled(false);
+        this.color = color;
     }
 
     @Override

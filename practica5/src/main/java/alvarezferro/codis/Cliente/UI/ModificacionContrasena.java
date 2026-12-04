@@ -14,7 +14,7 @@ import alvarezferro.codis.Cliente.Cliente;
 public class ModificacionContrasena extends JDialog {
     SignUpHandlerInterface servidor;
     JLabel etiquetaContrasenaAntigua,etiquetaNuevaContrasena;
-    JTextField campoContrasenaAntigua,campoNuevaContrasena;
+    JPasswordField campoContrasenaAntigua,campoNuevaContrasena;
     JButton botonConfirmacion;
 
 
@@ -39,7 +39,7 @@ public class ModificacionContrasena extends JDialog {
         c.gridx = 0;
         c.gridy = 0;
         add(etiquetaContrasenaAntigua,c);
-        campoContrasenaAntigua = new JTextField();
+        campoContrasenaAntigua = new JPasswordField();
         c.gridx = 1;
         c.gridy = 0;
         add(campoContrasenaAntigua,c);
@@ -50,7 +50,7 @@ public class ModificacionContrasena extends JDialog {
         c.gridx = 0;
         c.gridy = 1;
         add(etiquetaNuevaContrasena,c);
-        campoNuevaContrasena = new JTextField();
+        campoNuevaContrasena = new JPasswordField();
         c.gridx = 1;
         c.gridy = 1;
         add(campoNuevaContrasena,c);
@@ -62,14 +62,15 @@ public class ModificacionContrasena extends JDialog {
         c.gridy = 2;
         botonConfirmacion.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                JOptionPane.showMessageDialog(null,
-                "Si ves esto, todo va bien");
-                if(!campoContrasenaAntigua.getText().equals(campoNuevaContrasena.getText()))
-                    modificarContrasena(campoContrasenaAntigua.getText(),campoNuevaContrasena.getText());
+                String contrasenaAntigua = new String(campoContrasenaAntigua.getPassword());
+                String nuevaContrasena = new String(campoNuevaContrasena.getPassword());
+                if(!contrasenaAntigua.equals(nuevaContrasena))
+                    modificarContrasena(contrasenaAntigua,nuevaContrasena);
                 else
                     JOptionPane.showMessageDialog(null,"La nueva contraseña debe ser una distinta"); 
             }
         });
+        getRootPane().setDefaultButton(botonConfirmacion);
         add(botonConfirmacion,c);
         
         pack();
