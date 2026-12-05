@@ -68,8 +68,11 @@ public class amistadDAO {
             Servidor.logMessage("Error al añadir una solicitud de amistad de "+solicitante+" a "+destinatario+":\n\t"+err.getMessage());
             fbdd.tryRollback();
 
-            if(err instanceof SQLNonTransientException)
+            if("23000".equals(err.getSQLState()))
                 throw new ForbiddenActionException("Los usuarios indicados ya tienen una relación de amistad");
+
+            if("23503".equals(err.getSQLState()))
+                throw new ForbiddenActionException("No existe el usuario indicado");
 
             throw new ServerException("No se pudo realizar el registro. Vuelva a intentarlo más tarde.");
                 
@@ -97,7 +100,7 @@ public class amistadDAO {
             Servidor.logMessage("Error al añadir una relacion de amistad a la base de datos:\n\t"+err.getMessage());
             fbdd.tryRollback();
 
-            if(err instanceof SQLNonTransientException)
+            if("23000".equals(err.getSQLState()))
                 throw new ForbiddenActionException("No existe una solicitud de amistad de "+solicitante+" hacia "+destinatario+".");
 
             throw new ServerException("Error al registrar la amistad. Vuelva a intentarlo más tarde.");

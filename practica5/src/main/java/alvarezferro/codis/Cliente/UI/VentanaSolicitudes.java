@@ -51,9 +51,11 @@ public class VentanaSolicitudes extends JFrame {
         listaSolicitudes.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 ModeloListaSolicitudes m = (ModeloListaSolicitudes) listaSolicitudes.getModel();
-                mensajeInformativo1.setText("¿Quieres hacerte amigo de "+m.getElementAt(listaSolicitudes.getSelectedIndex())+"?");
-                botonAceptar.setEnabled(true);
-                botonRechazar.setEnabled(true);
+                if(listaSolicitudes.getSelectedIndex()!=-1) {
+                    mensajeInformativo1.setText("¿Quieres hacerte amigo de "+m.getElementAt(listaSolicitudes.getSelectedIndex())+"?");
+                    botonAceptar.setEnabled(true);
+                    botonRechazar.setEnabled(true);
+                }
             }
         });
         m.setElementos(Cliente.getSolicitudes());
@@ -143,7 +145,7 @@ public class VentanaSolicitudes extends JFrame {
             servidor.aceptarSolicitudAmistad(Cliente.getUsuario(),Cliente.getToken(),solicitante);
             m.borrarElemento(listaSolicitudes.getSelectedIndex());
             Cliente.removeSolicitud(solicitante);
-            mensajeInformativo1.setText("Ahora "+solicitante+"y tú sois amigos. Podéis empezar ya a conversar!");
+            mensajeInformativo1.setText("Ahora "+solicitante+" y tú sois amigos. Podéis empezar ya a conversar!");
         } catch(RemoteException | ServerException err){
             JOptionPane.showMessageDialog(null,
                 "Fallo al comunicarse con el servidor:\n\t"+err.getMessage());

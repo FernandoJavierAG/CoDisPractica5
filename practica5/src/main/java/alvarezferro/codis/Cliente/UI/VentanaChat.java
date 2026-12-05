@@ -15,12 +15,16 @@ import alvarezferro.codis.API.Usuario;
 import alvarezferro.codis.Cliente.Cliente;
 
 public class VentanaChat extends JFrame {
+
+    VentanaPrincipal ventanaPrincipal;
     Usuario interlocutor;
+    
     JTextPane panelMensajesRecibidos;
     JTextField campoMensaje;
     JButton botonEnvio;
 
-    public VentanaChat(Usuario interlocutor) throws RemoteException {
+    public VentanaChat(VentanaPrincipal ventanaPrincipal, Usuario interlocutor) throws RemoteException {
+        this.ventanaPrincipal = ventanaPrincipal;
         this.interlocutor = interlocutor;
 
         //Se inicializan las características generales de la ventana
@@ -79,6 +83,12 @@ public class VentanaChat extends JFrame {
         });
         getRootPane().setDefaultButton(botonEnvio);
         add(botonEnvio,c);
+
+        this.addWindowListener(new WindowAdapter() {
+            public void windowClosing(WindowEvent e ) {
+                ventanaPrincipal.cerrarChat(interlocutor.getUserName());
+            }
+        });
         
         pack();
         setVisible(true);
