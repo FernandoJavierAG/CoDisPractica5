@@ -34,7 +34,7 @@ public class VentanaPrincipal extends JFrame {
 
         //Se inicializan las características generales de la ventana
         setTitle("Te damos la bienvenida, "+Cliente.getUsuario()+"!");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         setLocationRelativeTo(null);
         getContentPane().setLayout(new GridBagLayout());
 
@@ -95,6 +95,18 @@ public class VentanaPrincipal extends JFrame {
         botonEliminarAmistad.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 new VentanaEliminacion(servidor);
+            }
+        });
+
+        getRootPane().registerKeyboardAction(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                cerrarSesion();
+            }
+        }, KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+
+        addWindowListener(new WindowAdapter() {
+            public void windowClosing(WindowEvent e) {
+                cerrarSesion();
             }
         });
 
@@ -166,7 +178,8 @@ public class VentanaPrincipal extends JFrame {
     }
 
     public void removeAmigoEnLinea(String amigo) {
-        chatsAbiertos.get(amigo).dispose();
+        if(chatsAbiertos.get(amigo) != null)
+            chatsAbiertos.get(amigo).dispose();
         for(JColoredButton botonInicioChat : amigosEnLinea) {
             if(botonInicioChat.getText().equals(amigo)){
                 amigosEnLinea.remove(botonInicioChat);

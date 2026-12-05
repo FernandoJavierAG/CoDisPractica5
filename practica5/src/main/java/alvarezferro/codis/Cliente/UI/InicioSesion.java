@@ -84,6 +84,12 @@ public class InicioSesion extends JDialog {
             }
         });
         add(botonRegistro,c);
+
+        getRootPane().registerKeyboardAction(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                dispose();
+            }
+        }, KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
         
         pack();
         setResizable(false);

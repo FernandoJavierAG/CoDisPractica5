@@ -84,6 +84,12 @@ public class VentanaChat extends JFrame {
         getRootPane().setDefaultButton(botonEnvio);
         add(botonEnvio,c);
 
+        getRootPane().registerKeyboardAction(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                dispose();
+            }
+        }, KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+
         this.addWindowListener(new WindowAdapter() {
             public void windowClosing(WindowEvent e ) {
                 ventanaPrincipal.cerrarChat(interlocutor.getUserName());

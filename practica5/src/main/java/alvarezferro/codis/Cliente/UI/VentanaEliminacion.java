@@ -71,6 +71,12 @@ public class VentanaEliminacion extends JFrame {
         //Relleno
         add(Box.createRigidArea(new Dimension(10,5)));
 
+        getRootPane().registerKeyboardAction(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                dispose();
+            }
+        }, KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+
         pack();
         setVisible(true);
     }
