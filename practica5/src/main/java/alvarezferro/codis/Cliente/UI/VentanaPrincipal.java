@@ -166,6 +166,7 @@ public class VentanaPrincipal extends JFrame {
     }
 
     public void removeAmigoEnLinea(String amigo) {
+        chatsAbiertos.get(amigo).dispose();
         for(JColoredButton botonInicioChat : amigosEnLinea) {
             if(botonInicioChat.getText().equals(amigo)){
                 amigosEnLinea.remove(botonInicioChat);
