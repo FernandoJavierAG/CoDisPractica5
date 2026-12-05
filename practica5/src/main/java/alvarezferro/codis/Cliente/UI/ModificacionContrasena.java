@@ -82,7 +82,6 @@ public class ModificacionContrasena extends JDialog {
 
         try {
             servidor.modificarContrasena(Cliente.getUsuario(), oldPassword, newPassword);
-            Cliente.setContrasena(newPassword);
             JOptionPane.showMessageDialog(null,"Registro realizado con éxito");           
             this.dispose();
         } catch (RemoteException | ServerException err) {

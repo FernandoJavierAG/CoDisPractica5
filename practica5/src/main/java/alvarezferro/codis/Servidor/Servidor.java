@@ -14,33 +14,32 @@ import java.util.Map;
 import java.util.Scanner;
 import java.util.Set;
 
+import javax.crypto.SecretKey;
+
 import alvarezferro.codis.Servidor.BBDD.FachadaBaseDatos;
-import alvarezferro.codis.API.Encriptado;
 import alvarezferro.codis.API.Red;
 import alvarezferro.codis.API.Usuario;
+import alvarezferro.codis.API.Excepciones.AuthException;
 import alvarezferro.codis.API.Excepciones.ServerException;
 
 public class Servidor {
 
     private static final String LOG_FILE="serverLog.txt";
 
-    static FileWriter logWriter;
+    private static FileWriter logWriter;
 
-    static FachadaBaseDatos fbdd;
-    static Registry registroRMI;
-    static SignUpHandler objetoServidor;
+    private static FachadaBaseDatos fbdd;
+    private static Registry registroRMI;
+    private static SignUpHandler objetoServidor;
 
-    static Map<String, Usuario> Usuarios;
+    private static Map<String, Usuario> Usuarios;
+    private static Map<String, SecretKey> Tokens;
 
     public static void main(String[] args) {
 
         logWriter = startLogging();
-        
-        if(logWriter == null) {
-            System.out.println("No se pudo acceder al archivo de registro. Logging deshabilitado.");
-        }
 
-        Usuarios = new HashMap<>();
+        initDataStructures();
         
         fbdd = connectToDatabase();
 
@@ -48,27 +47,16 @@ public class Servidor {
 
         objetoServidor = publishServerObject();
 
-        if(Usuarios == null || registroRMI == null || fbdd == null || objetoServidor == null) {
+        if(fbdd == null || registroRMI == null || objetoServidor == null) {
             System.out.println("Error crítico en la apertura del servidor. Saliendo...");
             freeResources();
             return;
         }
 
-        Scanner entrada = new Scanner(System.in);
-        System.out.println("Servidor listo y emitiendo. Introduzca \"exit\" para salir.");
-        logMessage("Servidor iniciado.\n");
-        
-        while(true) 
-            if(entrada.nextLine().equals("exit")) {
-                freeResources();
-                break;
-            }
-        entrada.close();
+        awaitShutdown();
 
         freeResources();
     }
-
-    // Funciones proprias  ----------------------------------
 
     private static FileWriter startLogging() {
         FileWriter logWriter;
@@ -76,12 +64,17 @@ public class Servidor {
             logWriter = new FileWriter(LOG_FILE);
         } catch(IOException err) {
             System.out.println( "Error al acceder al archivo "+LOG_FILE+"\n\t"+err.getMessage());
+            System.out.println("Logging deshabilitado.");
             return null;
         }
         return logWriter;
     }
 
-    // Basicamente o mesmo proposito que a do exemplo do CV
+    private static void initDataStructures() {
+        Usuarios = new HashMap<>();
+        Tokens = new HashMap<>();
+    }
+
     private static Registry startRegistry() {
         Registry registroRMI;
 
@@ -101,7 +94,6 @@ public class Servidor {
             fbdd = new FachadaBaseDatos();
         } catch(SQLException err) {
             System.out.println("Error en la conexion con la base de datos:\n\t"+err.getMessage());
-            freeResources();
             return null;
         }
         return fbdd;
@@ -125,74 +117,16 @@ public class Servidor {
         return objetoServidor;
     }
 
-    public static void logMessage(String message) {
-        if(logWriter == null)
-            return;
-
-        try {
-            logWriter.write(message+"\n");
-            logWriter.flush();
-        } catch(IOException err) {} // Ignoramos.
-    }
-
-    protected static void addUsuario(Usuario usuario) {
-        Usuarios.put(usuario.getUserName(), usuario);
-
-        logMessage("Usuario "+usuario.getUserName()+" en linea.");
-    }
-
-    protected static void removeUsuario(String usuario) {
-        Usuarios.remove(usuario);
-    }
-
-    protected static Usuario getUsuario(String userName) {
-        return Usuarios.get(userName);
-    }
-
-    protected static Set<Usuario> getUsuarios(Set<String> userNames) {
-        Set<Usuario> resultado = new HashSet<>();
-
-        for(String username : userNames) {
-            Usuario usr;
-            if((usr=Usuarios.get(username)) != null)
-                resultado.add(usr);
-        }
-        return resultado;
-    }
-
-    protected static void notificarSolicitudesPendientes(Usuario usuario) {
-        try {
-        Set<String> solicitudesPendientes = fbdd.getSolicitudesPendientes(usuario.getUserName());;
-        for(String solicitante : solicitudesPendientes) 
-                usuario.getReferencia().notificarSolicitudAmistad(solicitante);
-        } catch(RemoteException | ServerException err) {}
-    }
-
-    protected static void notificarCierreSesion(String usuario) {
-
-       logMessage("Notificando el cierre de sesion de "+usuario+"...");
-
-       Set<String> amigos;
-        try {
-            amigos = objetoServidor.getAmigos(usuario);
-        } catch(ServerException err) {
-            logMessage("Error de servidor al notificar el inicio de sesion de "+usuario+".");
-            return;
-        }
-
-        for(String amigo : amigos) {
-            try {
-                Usuario amigoUsr;
-                if((amigoUsr =getUsuario(amigo)) != null) {
-                    amigoUsr.getReferencia().notificarCierreSesion(usuario);
-                   logMessage("\t Notificacion de cierre de sesion enviada a "+amigo);
-                }
-            } catch(RemoteException err) {
-               logMessage("Usuario "+amigo+" no accesible a la hora de notificar cierre de sesion.");
+    private static void awaitShutdown() {
+        Scanner entrada = new Scanner(System.in);
+        System.out.println("Servidor listo y emitiendo. Introduzca \"exit\" para salir.");
+        logMessage("Servidor iniciado.\n");
+        
+        while(true) 
+            if(entrada.nextLine().equals("exit")) {
+                break;
             }
-        }
-
-       removeUsuario(usuario);
+        entrada.close();
     }
 
     private static void freeResources() {
@@ -217,4 +151,104 @@ public class Servidor {
         
     }
 
+    // -- Setters, Getters, et al -- 
+
+    // Usuarios
+    protected static void addUsuario(Usuario usuario, SecretKey token) {
+        Usuarios.put(usuario.getUserName(), usuario);
+        Tokens.put(usuario.getUserName(), token);
+
+        logMessage("Usuario "+usuario.getUserName()+" en linea.");
+    }
+
+    protected static Usuario getUsuario(String userName) {
+        return Usuarios.get(userName);
+    }
+
+    protected static void removeUsuario(String usuario) {
+        Usuarios.remove(usuario);
+        Tokens.remove(usuario);
+    }
+
+
+    // Tokens
+    protected static SecretKey getToken(String userName) {
+        return Tokens.get(userName);
+    }
+
+    protected static SecretKey getToken(Usuario user) {
+        return Tokens.get(user.getUserName());
+    }
+
+
+
+    // -- Funciones del sistema --
+    
+    // Registra un mensaje en el archivo de logs.
+    public static void logMessage(String message) {
+        if(logWriter == null)
+            return;
+        try {
+            logWriter.write(message+"\n");
+            logWriter.flush();
+        } catch(IOException err) {} // Ignoramos.
+    }
+
+    // Comprueba la validez de un token de sesión comparándolo
+    // con el que se le asignó al usuario en el inicio de sesión.
+    public static void checkToken(String userName, SecretKey token) throws AuthException {
+        SecretKey claveAlmacenada = Tokens.get(userName);
+        if(claveAlmacenada == null || !claveAlmacenada.equals(token)) {
+            logMessage("Error en la comprobación de un token proveniente de "+userName+".");
+            throw new AuthException("El token de sesión enviado es incorrecto. Reinicie su cliente.");
+            }
+    }
+
+    // Comprueba los credenciales del usuario, y lanza una excepción en caso de error.
+    public static void autenticarUsuario(String userName, String password) throws ServerException, AuthException {
+        Servidor.logMessage("Autenticando usuario "+ userName +" con contraseña "+password);
+
+        fbdd.autenticarUsuario(userName, password);
+    }
+    
+    // Devuelve el conjunto de amigos de un usuario.
+    public static Set<String> getAmigos(String usuario) throws ServerException {
+        return fbdd.getAmigos(usuario);
+    }
+
+    // Notifica a un usuario las solicitudes de amistad que tiene pendientes.
+    public static void notificarSolicitudesPendientes(Usuario usuario) {
+        logMessage("Notificando solicitudes de amistad pendientes de "+usuario+"...");
+        try {
+        Set<String> solicitudesPendientes = fbdd.getSolicitudesPendientes(usuario.getUserName());;
+        for(String solicitante : solicitudesPendientes) 
+                usuario.getReferencia().notificarSolicitudAmistad(Tokens.get(usuario.getUserName()), solicitante);
+        } catch(RemoteException | ServerException err) {}
+    }
+
+    // Notifica el cierre de sesión de un usuario a todos sus amigos.
+    public static void notificarCierreSesion(String usuario) {
+       logMessage("Notificando el cierre de sesion de "+usuario+"...");
+
+       Set<String> amigos;
+        try {
+            amigos = getAmigos(usuario);
+        } catch(ServerException err) {
+            logMessage("Error de servidor al notificar el inicio de sesion de "+usuario+".");
+            return;
+        }
+
+        for(String amigo : amigos) {
+            try {
+                Usuario amigoUsr;
+                if((amigoUsr =getUsuario(amigo)) != null) {
+                    amigoUsr.getReferencia().notificarCierreSesion(Tokens.get(amigo), usuario);
+                }
+            } catch(RemoteException err) {
+               logMessage("\tUsuario "+amigo+" no accesible a la hora de notificar cierre de sesion.");
+            }
+        }
+
+       removeUsuario(usuario);
+    }
 }

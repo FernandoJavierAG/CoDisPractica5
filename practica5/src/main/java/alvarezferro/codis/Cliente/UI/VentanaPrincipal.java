@@ -123,7 +123,7 @@ public class VentanaPrincipal extends JFrame {
     private void iniciarChat(String interlocutor) {
         try {
             if(chatsAbiertos.get(interlocutor) == null)
-                chatsAbiertos.put(interlocutor, new VentanaChat(Cliente.getAmigo(interlocutor)));
+                chatsAbiertos.put(interlocutor, new VentanaChat(this,Cliente.getAmigo(interlocutor)));
             else
                 chatsAbiertos.get(interlocutor).setVisible(true);
             for(JColoredButton botonInicioChat : amigosEnLinea) {
@@ -135,6 +135,10 @@ public class VentanaPrincipal extends JFrame {
             System.out.println("Error al iniciar un chat con "+interlocutor+".\n\t"+err.getMessage());
             return;
         }
+    }
+
+    protected void cerrarChat(String interlocutor) {
+        chatsAbiertos.remove(interlocutor);
     }
 
     public void recibirMensaje(String interlocutor, String mensaje)  {
@@ -252,7 +256,7 @@ public class VentanaPrincipal extends JFrame {
 
     public void cerrarSesion() {
         try {
-            servidor.cerrarSesion(Cliente.getUsuario(), Cliente.getContrasena());
+            servidor.cerrarSesion(Cliente.getUsuario(), Cliente.getToken());
             System.exit(0);
         } catch(RemoteException | ServerException err){
             JOptionPane.showMessageDialog(null,

@@ -9,8 +9,10 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 
+// Clase que provee los mecanismos de encriptación de la aplicación.
 public class Encriptado {
     
+    // Usamos criptografía simétrica, ya que aceptamos el riesgo de ataques del tipo MitM.
     private static final String PROVIDER = "AES";
     private static final String METHOD = "CBC";
     private static final String PADDING = "PKCS5Padding";
@@ -36,6 +38,8 @@ public class Encriptado {
         return clave;
     }
 
+    // El método CBC (y otros) requiere un bloque de información aleatoria para
+    // encriptar el primer bloque de los datos encriptados (Initialization Vector, o IV).
     private static IvParameterSpec generarIV() {
         byte[] iv = new byte[IV_LENGTH];
 

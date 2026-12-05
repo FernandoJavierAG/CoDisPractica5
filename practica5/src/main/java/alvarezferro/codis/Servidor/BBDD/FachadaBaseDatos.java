@@ -11,7 +11,7 @@ import alvarezferro.codis.API.Excepciones.ForbiddenActionException;
 import alvarezferro.codis.API.Excepciones.ServerException;
 import alvarezferro.codis.Servidor.Servidor;
 
-
+// Clase que encapsula las interacciones con la BDD. Delega sus funciones a distintas clases DAO.
 public class FachadaBaseDatos {
     private java.sql.Connection conexion;
 

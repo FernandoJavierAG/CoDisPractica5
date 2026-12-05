@@ -10,6 +10,7 @@ import alvarezferro.codis.API.Excepciones.ForbiddenActionException;
 import alvarezferro.codis.API.Excepciones.ServerException;
 import alvarezferro.codis.Servidor.Servidor;
 
+// Clase que contiene las interacciones con BDD relativas a usuarios
 public class usuarioDAO {
     private FachadaBaseDatos fbdd;
     private java.sql.Connection conexion;
@@ -19,7 +20,7 @@ public class usuarioDAO {
         this.conexion = conexion;
     }
 
-    // Funciones:
+    // Añade un nuevo usuario al sistema.
     public void inscribirUsuario(String userName, String password) throws ServerException, ForbiddenActionException {
         PreparedStatement stmInscripcion=null;
 
@@ -37,7 +38,8 @@ public class usuarioDAO {
             Servidor.logMessage("Error al inscribir un usuario:\n\t"+err.getMessage());
             fbdd.tryRollback();
 
-            if(err instanceof SQLIntegrityConstraintViolationException)
+            // Violación de una regla de unicidad.
+            if("23505".equals(err.getSQLState()))
                 throw new ForbiddenActionException("El nombre de usuario indicado ya está en uso");
             else
                 throw new ServerException("No se pudo realizar el registro. Vuelva a intentarlo más tarde.");
@@ -49,6 +51,7 @@ public class usuarioDAO {
         }
     }
 
+    // Modifica la contraseña del usuario
     public void modificarContrasena(String userName, String newPassword) throws ServerException {
         PreparedStatement stmActualizacion = null;
 
@@ -75,6 +78,7 @@ public class usuarioDAO {
         }
     }
 
+    // Comprueba los credenciales de un usuario, y lanza una excepción si hay un error.
     public void autenticarUsuario(String userName, String password) throws ServerException, AuthException {
         PreparedStatement stmUsuario=null;
         ResultSet rsUsuario;

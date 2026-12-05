@@ -101,9 +101,10 @@ public class InicioSesion extends JDialog {
             return;
         }
         try {
-            servidor.conectarCliente(userName, password, cliente);            
+            Cliente.generateNonce();
+            servidor.conectarCliente(userName, password, cliente, Cliente.getNonce());
+
             Cliente.setUsuario(userName);
-            Cliente.setContrasena(password);
             cliente.setVentanaPrincipal(new VentanaPrincipal(servidor, cliente));
             this.dispose();
         }  catch(RemoteException | ServerException err){
