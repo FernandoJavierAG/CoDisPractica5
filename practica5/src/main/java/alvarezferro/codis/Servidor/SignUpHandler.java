@@ -2,6 +2,7 @@ package alvarezferro.codis.Servidor;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.ArrayList;
 import java.util.Set;
 
 import javax.crypto.SecretKey;
@@ -64,6 +65,13 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         Servidor.notificarSolicitudesPendientes(nuevoUsuario);        
 
         Set<String> amigos = getAmigos(userName);
+
+        try {
+            cliente.recibirListaAmigos(new ArrayList<>(amigos));
+        } catch (RemoteException err) {
+            Servidor.logMessage("Error de conexion con el nuevo usuario. Abortando...");
+            throw new ServerException("El servidor no pudo comunicarse con el cliente.");
+        }
 
         for(String amigo : amigos) {
             Usuario usrAmigo = Servidor.getUsuario(amigo);

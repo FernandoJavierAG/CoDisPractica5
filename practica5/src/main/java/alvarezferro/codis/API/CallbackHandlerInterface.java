@@ -2,6 +2,7 @@ package alvarezferro.codis.API;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
+import java.util.ArrayList;
 
 import javax.crypto.SecretKey;
 
@@ -16,6 +17,9 @@ public interface CallbackHandlerInterface extends Remote {
 
     // Funcion llamada por el Servidor cuando 'destinatario' acepta una solicitud de amistade que le envió previamente.
     public void notificarSolicitudAceptada(String destinatario) throws RemoteException;
+
+    //Función llamada por el Servidor en el momento de la conexión de un cliente para enviarle su lista de amigos
+    public void recibirListaAmigos(ArrayList<String> amigos) throws RemoteException;
 
     // Funcion que comunica a un cliente las referencias remotas de un amigo.
     public void conectarAmigo(Usuario amigo, SecretKey clave) throws RemoteException;

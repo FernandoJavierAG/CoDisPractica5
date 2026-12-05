@@ -2,7 +2,7 @@ package alvarezferro.codis.Cliente;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.Set;
+import java.util.ArrayList;
 
 import javax.crypto.SecretKey;
 
@@ -44,6 +44,10 @@ public class CallbackHandler extends UnicastRemoteObject implements CallbackHand
             ventanaPrincipal.addAmigoEnLinea(amigo.getUserName());
             ventanaPrincipal.disponerChats();
         }
+    }
+
+    public void recibirListaAmigos(ArrayList<String> amigos) {
+        Cliente.setListaAmigos(amigos);
     }
 
     public void enviarMensaje(String remitente, byte[] mensajeEncriptado) {

@@ -33,6 +33,7 @@ public class Cliente {
     private static HashMap<String, Usuario> amigos;
     private static HashMap<String, SecretKey> claves;
     private static HashMap<String, MessageLog> chatLogs;
+    private static ArrayList<String> listaAmigos;
 
     private static VentanaPrincipal ventana;
 
@@ -50,6 +51,7 @@ public class Cliente {
 
         chatLogs = new HashMap<>();
         amigos = new HashMap<>();
+        listaAmigos = new ArrayList<>();
         solicitudes = new ArrayList<>();
         claves = new HashMap<>();
 
@@ -199,6 +201,22 @@ public class Cliente {
 
     public static void removeSolicitud(String solicitante) {
         solicitudes.remove(solicitante);
+    }
+
+    public static void addToListaAmigos(String amigo) {
+        listaAmigos.remove(amigo);
+    }
+
+    public static void removeFromListaAmigos(String amigo) {
+        listaAmigos.add(amigo);
+    }
+
+    public static ArrayList<String> getListaAmigos() {
+        return listaAmigos;
+    }
+
+    public static void setListaAmigos(ArrayList<String> amigos) {
+        listaAmigos = amigos;
     }
 
 }

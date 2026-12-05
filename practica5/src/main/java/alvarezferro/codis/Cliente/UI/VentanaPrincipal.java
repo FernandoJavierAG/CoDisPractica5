@@ -21,7 +21,7 @@ public class VentanaPrincipal extends JFrame {
 
     HashMap<String, VentanaChat> chatsAbiertos;
 
-    JLabel mensajeInformativo1,ultimasConexiones,ultimasDesconexiones;
+    JLabel mensajeInformativo1,mensajeInformativo2,ultimasConexiones,ultimasDesconexiones;
     JButton botonModificarContrasena,botonConsultarSolicitudes,botonCerrarSesion,botonEliminarAmistad;
     int altoVentana,anchoVentana;
 
@@ -67,6 +67,8 @@ public class VentanaPrincipal extends JFrame {
 
         mensajeInformativo1 = new JLabel();
         mensajeInformativo1.setText("Amigos en línea: ");
+        mensajeInformativo2 = new JLabel();
+        mensajeInformativo2.setText("Amigos desconectados: ");
         ultimasConexiones = new JLabel();
         ultimasConexiones.setText("Últimos amigos en conectarse: ");
         ultimasDesconexiones = new JLabel();
@@ -100,7 +102,7 @@ public class VentanaPrincipal extends JFrame {
         botonEliminarAmistad.setText("Eliminar amistades");
         botonEliminarAmistad.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                new VentanaSolicitudes(servidor);
+                new VentanaEliminacion(servidor);
             }
         });
 
@@ -120,8 +122,10 @@ public class VentanaPrincipal extends JFrame {
 
     private void iniciarChat(String interlocutor) {
         try {
-            //if(chatsAbiertos.get(interlocutor) == null)
+            if(chatsAbiertos.get(interlocutor) == null)
                 chatsAbiertos.put(interlocutor, new VentanaChat(Cliente.getAmigo(interlocutor)));
+            else
+                chatsAbiertos.get(interlocutor).setVisible(true);
             for(JColoredButton botonInicioChat : amigosEnLinea) {
                 if(botonInicioChat.getText().equals(interlocutor)){
                     botonInicioChat.changeColor(Color.CYAN);
@@ -180,6 +184,8 @@ public class VentanaPrincipal extends JFrame {
         getContentPane().removeAll();
 
         GridBagConstraints c = new GridBagConstraints();
+
+        ArrayList<String> nombresAmigos = new ArrayList<>();
         
         //Configuraciones globales de anchura y espaciado
         c.insets = new Insets(5,10,5,10);
@@ -190,6 +196,7 @@ public class VentanaPrincipal extends JFrame {
         add(mensajeInformativo1,c);
         c.gridy++;
         for(JColoredButton botonInicioChat : amigosEnLinea) {
+            nombresAmigos.add(botonInicioChat.getText());
             add(botonInicioChat, c);
             c.gridy++;
             if(c.gridy == 6) {
@@ -197,8 +204,28 @@ public class VentanaPrincipal extends JFrame {
                 c.gridy = 1;
             }
         }
-        altoVentana = c.gridy+3;
+        altoVentana = c.gridy+1;
         anchoVentana = c.gridx;
+
+        c.gridx = 0;
+        c.gridy++;
+        add(mensajeInformativo2,c);
+        c.gridy++;
+        for(String amigo : Cliente.getListaAmigos()) {
+            if(!nombresAmigos.contains(amigo)){
+                JButton botonDecorativo = new JButton(amigo);
+                botonDecorativo.setEnabled(false);
+                add(botonDecorativo,c);
+                c.gridy++;
+                if(c.gridy == altoVentana+6) {
+                    c.gridx++;
+                    c.gridy = altoVentana+1;
+                }
+            }
+        }
+        if(anchoVentana<c.gridx)
+            anchoVentana = c.gridx;
+        altoVentana = c.gridy+4;
 
         c.fill = GridBagConstraints.NONE;
         c.gridx = 0;
@@ -219,7 +246,6 @@ public class VentanaPrincipal extends JFrame {
         add(botonEliminarAmistad,c);
         c.gridx = anchoVentana+1;
         add(botonCerrarSesion,c);
-
 
         pack();
     }
