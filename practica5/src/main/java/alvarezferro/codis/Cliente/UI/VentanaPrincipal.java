@@ -27,14 +27,6 @@ public class VentanaPrincipal extends JFrame {
 
     //Personalizar la operación de cerrado es lo más importante. También hay que eliminar las ventanas cerradas del chatsAbiertos
 
-    //Nuevo plan de ventana:
-    //  --> TabbedPane con pestañas a la derecha y colores dependiendo de si está o no en línea y si tiene mensajes pendientes
-    //  --> Integrar VentanaChat dentro de las pestaña
-    //  --> Un resumen de actividad más detallado, notificando la llegada de solicitudes de amistad y aceptaciones recientes
-    //  --> Personalizar la operación de cierre para cerrar sesión en el servidor antes de salir del programa
-    //  --> Si sobra tiempo, quizás un modo oscuro?
-
-
     public VentanaPrincipal(SignUpHandlerInterface servidor, CallbackHandlerInterface cliente) {
         this.servidor = servidor;
         this.cliente = cliente;

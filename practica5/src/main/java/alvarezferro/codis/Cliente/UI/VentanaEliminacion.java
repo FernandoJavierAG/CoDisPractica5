@@ -81,7 +81,7 @@ public class VentanaEliminacion extends JFrame {
         try {
             if(JOptionPane.showConfirmDialog(null, "¿Seguro que quieres eliminar a "+amigo+"?","Confirmación", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
                 Cliente.removeFromListaAmigos(amigo);
-                servidor.eliminarAmistad(Cliente.getUsuario(), Cliente.getContrasena(), amigo);
+                servidor.eliminarAmistad(Cliente.getUsuario(), Cliente.getToken(), amigo);
                 mensajeInformativo.setText("Has roto tu amistad con "+amigo+"...");
             }
         } catch(RemoteException | ServerException err){
