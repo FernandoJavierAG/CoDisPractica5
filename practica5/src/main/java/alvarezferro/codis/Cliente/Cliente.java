@@ -233,14 +233,18 @@ public class Cliente {
         if(mensaje == null) // Se ha producido un error de desencriptación, habitualmente por el uso de un clave erronea. 
             return; // Ignoramos el mensaje, ya que no viene del remitente correcto.
 
-        MessageLog log = chatLogs.get(interlocutor);
-        if(log == null) {
-            log = new MessageLog(LOG_SIZE);
-            chatLogs.put(interlocutor, log);
-        }
-
-        log.add(mensaje);
         ventana.recibirMensaje(interlocutor, mensaje);
+
+        // Guardamos el mensaje para su posterior lectura.
+        if(!ventana.hayChatActivo(interlocutor)) {
+
+            MessageLog log = chatLogs.get(interlocutor);
+            if(log == null) {
+                log = new MessageLog(LOG_SIZE);
+                chatLogs.put(interlocutor, log);
+            }
+            log.add(mensaje);
+        }
     }
 
     

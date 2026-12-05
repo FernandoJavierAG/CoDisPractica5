@@ -153,6 +153,10 @@ public class VentanaPrincipal extends JFrame {
         chatsAbiertos.remove(interlocutor);
     }
 
+    public boolean hayChatActivo(String interlocutor) {
+        return chatsAbiertos.get(interlocutor) != null;
+    }
+
     public void recibirMensaje(String interlocutor, String mensaje)  {
         VentanaChat ventanaInterlocutor = chatsAbiertos.get(interlocutor);
 
