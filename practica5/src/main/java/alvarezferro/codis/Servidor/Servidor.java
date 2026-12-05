@@ -43,15 +43,7 @@ public class Servidor {
         
         fbdd = connectToDatabase();
 
-        registroRMI = startRegistry();
-
         objetoServidor = publishServerObject();
-
-        if(fbdd == null || registroRMI == null || objetoServidor == null) {
-            System.out.println("Error crítico en la apertura del servidor. Saliendo...");
-            freeResources();
-            return;
-        }
 
         awaitShutdown();
 
@@ -100,6 +92,10 @@ public class Servidor {
     }
 
     private static SignUpHandler publishServerObject() {
+        registroRMI = startRegistry();
+        if(registroRMI == null)
+            return null;
+
         SignUpHandler objetoServidor;
         try {
             objetoServidor = new SignUpHandler(fbdd);

@@ -156,7 +156,7 @@ public class amistadDAO {
                         "or (amigo2 = ? and amigo1 = ?)"
                                                      );
             stmEliminarAmistad.setString(1, amigo1); stmEliminarAmistad.setString(2, amigo2);
-            stmEliminarAmistad.setString(3, amigo2); stmEliminarAmistad.setString(4, amigo1);
+            stmEliminarAmistad.setString(3, amigo1); stmEliminarAmistad.setString(4, amigo2);
             stmEliminarAmistad.executeUpdate();
 
             conexion.commit();

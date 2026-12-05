@@ -3,6 +3,7 @@ package alvarezferro.codis.Cliente;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.ArrayList;
+import java.util.Set;
 
 import javax.crypto.SecretKey;
 import javax.swing.JOptionPane;
@@ -51,11 +52,6 @@ public class CallbackHandler extends UnicastRemoteObject implements CallbackHand
         }
     }
 
-    //Permite al servidor enviar a un cliente su lista completa de amigos
-    public void recibirListaAmigos(ArrayList<String> amigos) {
-        Cliente.setListaAmigos(amigos);
-    }
-
     // Permite al servidor notificar el cierre de sesión de un amigo.
     public void notificarCierreSesion(SecretKey token, String usuario) {
         try {
@@ -68,8 +64,6 @@ public class CallbackHandler extends UnicastRemoteObject implements CallbackHand
         Cliente.removeAmigo(usuario);
         ventanaPrincipal.removeAmigoEnLinea(usuario);
         ventanaPrincipal.disponerChats();
-
-        //ventanaPrincipal.notificarCierreSesion(usuario);
     }
 
     // Permite al servidor notificar la entrada de una solicitud de amistad de otro usuario.
@@ -82,6 +76,32 @@ public class CallbackHandler extends UnicastRemoteObject implements CallbackHand
         }
 
         Cliente.addSolicitud(usuario);
+    }
+
+    // Permite al Servidor comunicarle al cliente su lista total de amigos, en linea o no.
+    public void enviarListaAmigos(SecretKey token, Set<String> amigos) {
+        try {
+            Cliente.checkToken(token);
+        } catch (AuthException err) {
+            JOptionPane.showMessageDialog(ventanaPrincipal, err.getMessage());
+            return;
+        }
+
+        Cliente.setListaAmigos(amigos);
+    }
+
+    // Permite al servidor notificar la ruptura de una amistad.
+    public void notificarRupturaAmistad(SecretKey token, String exAmigo) {
+        try {
+            Cliente.checkToken(token);
+        } catch (AuthException err) {
+            JOptionPane.showMessageDialog(ventanaPrincipal, err.getMessage());
+            return;
+        }
+
+        Cliente.eliminarAmistad(exAmigo);
+        ventanaPrincipal.removeAmigoEnLinea(exAmigo);
+        ventanaPrincipal.disponerChats();
     }
 
     // Permite al servidor notificar que una solicitud de amistad enviada previamente ha sido aceptada.

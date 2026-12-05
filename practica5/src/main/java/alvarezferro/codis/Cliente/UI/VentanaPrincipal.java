@@ -183,19 +183,22 @@ public class VentanaPrincipal extends JFrame {
         if(ultimosConectados.size()>5)
             ultimosConectados.remove(0);
         disponerChats();
+        
     }
 
     public void removeAmigoEnLinea(String amigo) {
         if(chatsAbiertos.get(amigo) != null)
             chatsAbiertos.get(amigo).dispose();
+        ArrayList<JColoredButton> eliminados = new ArrayList<>();
         for(JColoredButton botonInicioChat : amigosEnLinea) {
             if(botonInicioChat.getText().equals(amigo)){
-                amigosEnLinea.remove(botonInicioChat);
+                eliminados.add(botonInicioChat);
                 ultimosDesconectados.add(amigo);
                 if(ultimosDesconectados.size()>5)
                     ultimosDesconectados.remove(0);
             }
         }
+        amigosEnLinea.removeAll(eliminados);
     }
 
     public void almacenarContenidoChat(String amigo, StyledDocument contenido) {

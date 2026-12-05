@@ -1,9 +1,11 @@
 package alvarezferro.codis.Cliente.UI;
 
+import javax.management.modelmbean.ModelMBeanInfo;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.rmi.RemoteException;
+import java.util.ArrayList;
 
 import alvarezferro.codis.API.SignUpHandlerInterface;
 import alvarezferro.codis.API.Excepciones.AuthException;
@@ -47,7 +49,7 @@ public class VentanaEliminacion extends JFrame {
                 botonEliminar.setEnabled(true);
             }
         });
-        m.setElementos(Cliente.getListaAmigos());
+        cargarListaAmigos();
         panelLista.add(listaAmigos);
         add(panelLista);
 
@@ -86,23 +88,25 @@ public class VentanaEliminacion extends JFrame {
         String amigo = m.getElementAt(listaAmigos.getSelectedIndex());
         try {
             if(JOptionPane.showConfirmDialog(null, "¿Seguro que quieres eliminar a "+amigo+"?","Confirmación", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-                Cliente.removeFromListaAmigos(amigo);
                 servidor.eliminarAmistad(Cliente.getUsuario(), Cliente.getToken(), amigo);
+                cargarListaAmigos();
                 mensajeInformativo.setText("Has roto tu amistad con "+amigo+"...");
             }
         } catch(RemoteException | ServerException err){
-            Cliente.addToListaAmigos(amigo);
             JOptionPane.showMessageDialog(null,
                 "Fallo al comunicarse con el servidor:\n\t"+err.getMessage());
         } catch(AuthException err) {
-            Cliente.addToListaAmigos(amigo);
             JOptionPane.showMessageDialog(null,
                 "Error de autenticación:\n\t"+err.getMessage());
         } catch(ForbiddenActionException err) {
-            Cliente.addToListaAmigos(amigo);
             JOptionPane.showMessageDialog(null,
                 "Acción no permitida:\n\t"+err.getMessage());
         }
+    }
+
+    private void cargarListaAmigos() {
+        ModeloListaSolicitudes modelo = (ModeloListaSolicitudes) listaAmigos.getModel();
+        modelo.setElementos(new ArrayList<>(Cliente.getListaAmigos()));
     }
     
 }

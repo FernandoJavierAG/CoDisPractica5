@@ -1,13 +1,13 @@
 package alvarezferro.codis.Cliente;
 
-import java.io.FileWriter;
-import java.io.IOException;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 import javax.crypto.SecretKey;
@@ -31,11 +31,11 @@ public class Cliente {
 
     private static String nuestroUsuario;
 
-    private static HashMap<String, Usuario> amigos;
-    private static HashMap<String, SecretKey> claves;
-    private static HashMap<String, MessageLog> chatLogs;
+    private static Map<String, Usuario> amigos; // Amigos en linea
+    private static Map<String, SecretKey> claves;
+    private static Map<String, MessageLog> chatLogs;
     private static ArrayList<String> solicitudes;
-    private static ArrayList<String> listaAmigos;
+    private static Set<String> listaAmigos; // Amigos en total.
 
     private static VentanaPrincipal ventana;
 
@@ -89,7 +89,7 @@ public class Cliente {
         amigos = new HashMap<>();
         claves = new HashMap<>();
         solicitudes = new ArrayList<>();
-        listaAmigos = new ArrayList<>();
+        listaAmigos = new HashSet<>();
     }
 
     // -- Getters, Setters et al. --
@@ -120,6 +120,9 @@ public class Cliente {
     public static void addAmigo(Usuario amigo, SecretKey clave) {
         amigos.put(amigo.getUserName(), amigo);
         claves.put(amigo.getUserName(), clave);
+
+        if(!listaAmigos.contains(amigo.getUserName()))
+            listaAmigos.add(amigo.getUserName());
     }
 
     public static Usuario getAmigo(String username) {
@@ -180,23 +183,23 @@ public class Cliente {
         solicitudes.remove(solicitante);
     }
 
-    // Lista completa de amigos
+
+    // ListaAmigos
+    public static void setListaAmigos(Set<String> amigos) {
+        listaAmigos = amigos;
+    }
+
     public static void addToListaAmigos(String amigo) {
         listaAmigos.remove(amigo);
     }
 
-    public static void removeFromListaAmigos(String amigo) {
-        listaAmigos.add(amigo);
-    }
-
-    public static ArrayList<String> getListaAmigos() {
+    public static Set<String> getListaAmigos() {
         return listaAmigos;
     }
 
-    public static void setListaAmigos(ArrayList<String> amigos) {
-        listaAmigos = amigos;
+    public static void removeFromListaAmigos(String amigo) {
+        listaAmigos.remove(amigo);
     }
-
 
     // Ventana principal
     public static void setVentanaPrincipal(VentanaPrincipal ventanaPrincipal) {
@@ -215,6 +218,11 @@ public class Cliente {
                 "El token enviado por el servidor es incorrecto. Se recomienda que reinicie su cliente."
             );
         }
+    }
+
+    public static void eliminarAmistad(String exAmigo) {
+        removeAmigo(exAmigo);
+        removeFromListaAmigos(exAmigo);
     }
 
     // Registra la recepción de un mensaje proveniente de 'interlocutor.'

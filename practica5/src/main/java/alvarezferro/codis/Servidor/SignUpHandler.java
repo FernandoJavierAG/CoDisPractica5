@@ -56,6 +56,7 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         SecretKey token = Encriptado.generarClave();
         try {
             cliente.conectarAcknowledgement(Nonce, token);
+            cliente.enviarListaAmigos(token, Servidor.getAmigos(userName));
         } catch (RemoteException err) {
             Servidor.logMessage("\tError de conexion con el nuevo usuario. Abortando...");
             throw new ServerException("El servidor no pudo comunicarse con el cliente.");
@@ -64,12 +65,6 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         Servidor.addUsuario(nuevoUsuario, token);
 
         Set<String> amigos = Servidor.getAmigos(userName);
-        try {
-            cliente.recibirListaAmigos(new ArrayList<>(amigos));
-        } catch (RemoteException err) {
-            Servidor.logMessage("Error de conexion con el nuevo usuario. Abortando...");
-            throw new ServerException("El servidor no pudo comunicarse con el cliente.");
-        }
         for(String amigo : amigos) {
             Usuario usrAmigo = Servidor.getUsuario(amigo);
             
@@ -185,14 +180,14 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         
         fbdd.eliminarAmistad(userName, amigo);
 
-        Usuario usrSolicitante = Servidor.getUsuario(amigo);
-        Usuario usrAmigo = Servidor.getUsuario(userName);
+        Usuario usrSolicitante = Servidor.getUsuario(userName);
+        Usuario usrAmigo = Servidor.getUsuario(amigo);
 
         try {
         if(usrSolicitante != null)
-            usrSolicitante.getReferencia().notificarCierreSesion(Servidor.getToken(usrSolicitante), usrAmigo.getUserName());
+            usrSolicitante.getReferencia().notificarRupturaAmistad(Servidor.getToken(usrSolicitante), amigo);
         if(usrAmigo != null)
-            usrAmigo.getReferencia().notificarCierreSesion(Servidor.getToken(usrAmigo), usrSolicitante.getUserName());
+            usrAmigo.getReferencia().notificarRupturaAmistad(Servidor.getToken(usrAmigo), userName);
         } catch(RemoteException err) {}       
 
         Servidor.logMessage("Eliminada amistad entre "+userName+" y "+amigo+" por rechazo de "+userName);

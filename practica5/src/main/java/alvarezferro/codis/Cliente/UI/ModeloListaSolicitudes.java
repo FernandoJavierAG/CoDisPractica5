@@ -29,6 +29,14 @@ public class ModeloListaSolicitudes extends AbstractListModel<String> {
         fireIntervalRemoved(this,i,i);
     }
 
+    public void borrarElemento(String elemento){
+        int i = this.elementos.lastIndexOf(elemento); // No deberia haber duplicados.
+        if(i == -1)
+            return;
+        else 
+            borrarElemento(i);
+    }
+
     public void setElementos(List<String> elementos){
         this.elementos=elementos;
         fireContentsChanged(this, 0, elementos.size()-1);
