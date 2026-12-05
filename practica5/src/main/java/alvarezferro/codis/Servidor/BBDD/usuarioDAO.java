@@ -3,8 +3,6 @@ package alvarezferro.codis.Servidor.BBDD;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
-
 import alvarezferro.codis.API.Excepciones.AuthException;
 import alvarezferro.codis.API.Excepciones.ForbiddenActionException;
 import alvarezferro.codis.API.Excepciones.ServerException;

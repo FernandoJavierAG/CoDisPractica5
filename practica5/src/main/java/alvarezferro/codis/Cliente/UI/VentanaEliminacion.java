@@ -1,6 +1,5 @@
 package alvarezferro.codis.Cliente.UI;
 
-import javax.management.modelmbean.ModelMBeanInfo;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
