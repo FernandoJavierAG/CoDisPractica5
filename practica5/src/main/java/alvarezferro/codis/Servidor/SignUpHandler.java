@@ -21,43 +21,34 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
     public SignUpHandler(FachadaBaseDatos fbdd) throws RemoteException {
         this.fbdd = fbdd;
     }
-
-    protected void autenticarUsuario(String userName, String password) 
-        throws ServerException, AuthException 
-    {
-        Servidor.logMessage("Autenticando usuario "+ userName +" con contraseña "+password);
-
-        fbdd.autenticarUsuario(userName, password);
-    }
-
-    protected Set<String> getAmigos(String usuario) 
-        throws ServerException 
-    {
-        return fbdd.getAmigos(usuario);
-    }
     
+    // Permite a un usuario crear una cuenta en el servidor.
     public void inscribirUsuario(String userName, String password) 
         throws ServerException, ForbiddenActionException
     {
-        Servidor.logMessage("Registrando usuario "+ userName +" con contraseña "+password);
-
         fbdd.inscribirUsuario(userName, password);
+        Servidor.logMessage("Registrado usuario "+ userName +" con contraseña "+password);
     }
 
+    // Permite a un usuario modificar su contraseña.
     public void modificarContrasena(String userName, String oldPassword, String newPassword)
         throws ServerException, AuthException
     {
-        autenticarUsuario(userName, oldPassword);
-
-        Servidor.logMessage("Actualizando la contraseña del usuario "+ userName +" a "+newPassword);
+        Servidor.autenticarUsuario(userName, oldPassword);
 
         fbdd.modificarContrasena(userName, newPassword);
+        Servidor.logMessage("Actualizada la contraseña del usuario "+ userName +" a "+newPassword);
     }
 
+    // Permite a un cliente conectarse a la aplicación y pasar a estar en linea.
+    // Ademas de sus credenciales, el cliente debe facilitar su objeto remoto y una clave de un uso, Nonce.
+    // Dicha clave se empleará como parte del handshake entre cliente y servidor, para asegurar
+    // que la respuesta con el token de sesión proviene efectivamente del servidor.
     public void conectarCliente(String userName, String password, CallbackHandlerInterface cliente, SecretKey Nonce) 
         throws ServerException, AuthException
     {
-        autenticarUsuario(userName, password);
+        Servidor.autenticarUsuario(userName, password);
+        Servidor.logMessage("Nuevo inicio de sesión de "+userName);
 
         Usuario nuevoUsuario = new Usuario(userName, cliente);
 
@@ -65,14 +56,13 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         try {
             cliente.conectarAcknowledgement(Nonce, token);
         } catch (RemoteException err) {
-            Servidor.logMessage("Error de conexion con el nuevo usuario. Abortando...");
+            Servidor.logMessage("\tError de conexion con el nuevo usuario. Abortando...");
             throw new ServerException("El servidor no pudo comunicarse con el cliente.");
         }
 
         Servidor.addUsuario(nuevoUsuario, token);
-        Servidor.notificarSolicitudesPendientes(nuevoUsuario);  
 
-        Set<String> amigos = getAmigos(userName);
+        Set<String> amigos = Servidor.getAmigos(userName);
         for(String amigo : amigos) {
             Usuario usrAmigo = Servidor.getUsuario(amigo);
             
@@ -83,7 +73,7 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
             try {
                 nuevoUsuario.getReferencia().conectarAmigo(Servidor.getToken(nuevoUsuario), usrAmigo, clavePrivada);
             } catch(RemoteException err) {
-                Servidor.logMessage("Error de conexion con el nuevo usuario. Abortando...");
+                Servidor.logMessage("\tError de conexion con el nuevo usuario. Abortando...");
                 Servidor.removeUsuario(userName);
                 Servidor.notificarCierreSesion(userName);
                 throw new ServerException("El servidor no pudo comunicarse con el cliente.");
@@ -92,13 +82,15 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
             try {
                 usrAmigo.getReferencia().conectarAmigo(Servidor.getToken(usrAmigo), nuevoUsuario, clavePrivada);
             } catch (RemoteException err) {
-                Servidor.logMessage("Error al conectar con el amigo "+ amigo+". Continuando...");
+                Servidor.logMessage("\tError al conectar con el amigo "+ amigo+".");
                 continue;
             }
-            
         }
+
+        Servidor.notificarSolicitudesPendientes(nuevoUsuario);  
     }
 
+    // Permite a un cliente cerrar su sesión actual.
     public void cerrarSesion(String userName, SecretKey token) 
         throws ServerException, AuthException
     {
@@ -108,6 +100,7 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         Servidor.removeUsuario(userName);
     }
 
+    // Permite enviar una solicitud de amistad a otro usuario.
     public void enviarSolicitudAmistad(String userName, SecretKey token, String destinatario) 
         throws ServerException, AuthException, ForbiddenActionException
     {
@@ -128,6 +121,7 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         fbdd.enviarSolicitudAmistad(userName, destinatario);
     }
 
+    // Permite aceptar una solicitud de amistad de otro usuario.
     public void aceptarSolicitudAmistad(String userName, SecretKey token, String solicitante) 
         throws ServerException, AuthException, ForbiddenActionException
     {
@@ -156,32 +150,31 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         }
     }
 
+    // Permite rechazar una solicitud de amistad de otro usuario.
     public void rechazarSolicitudAmistad(String userName, SecretKey token, String solicitante) 
         throws ServerException, AuthException, ForbiddenActionException
     {
         Servidor.checkToken(userName, token);
 
-        Servidor.logMessage("Eliminando solicitud de amistad de "+solicitante+" a "+userName+" por rechazo de "+userName);
-        
-        fbdd.eliminarSolicitudAmistad(solicitante, userName);        
+        fbdd.eliminarSolicitudAmistad(solicitante, userName);
+        Servidor.logMessage("Eliminada solicitud de amistad de "+solicitante+" a "+userName+" por rechazo de "+userName);
     }
 
+    // Permite cancelar una solicitud de amistad enviada previamente
     public void cancelarSolicitudAmistad(String userName, SecretKey token, String destinatario) 
         throws ServerException, AuthException, ForbiddenActionException
     {
         Servidor.checkToken(userName, token);
-
-        Servidor.logMessage("Eliminando solicitud de amistad de "+userName+" a "+destinatario+" por rechazo de "+userName);
         
         fbdd.eliminarSolicitudAmistad(userName, destinatario);
+        Servidor.logMessage("Eliminada solicitud de amistad de "+userName+" a "+destinatario+" por rechazo de "+userName);
     }
 
+    // Permite romper una solicitud de amistad.
     public void eliminarAmistad(String userName, SecretKey token, String amigo) 
         throws ServerException, AuthException, ForbiddenActionException
     {
         Servidor.checkToken(userName, token);
-
-        Servidor.logMessage("Eliminando amistad entre "+userName+" y "+amigo+" por rechazo de "+userName);
         
         fbdd.eliminarAmistad(userName, amigo);
 
@@ -194,5 +187,7 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         if(usrAmigo != null)
             usrAmigo.getReferencia().notificarCierreSesion(Servidor.getToken(usrAmigo), usrSolicitante.getUserName());
         } catch(RemoteException err) {}       
+
+        Servidor.logMessage("Eliminada amistad entre "+userName+" y "+amigo+" por rechazo de "+userName);
     }
 }

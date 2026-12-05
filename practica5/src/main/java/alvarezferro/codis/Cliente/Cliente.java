@@ -7,9 +7,7 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
-import java.util.Scanner;
 import java.util.Set;
 
 import javax.crypto.SecretKey;
@@ -24,55 +22,32 @@ import alvarezferro.codis.Cliente.UI.VentanaPrincipal;
 
 public class Cliente {
 
-    private static final int    LOG_SIZE = 1000;
-    private static final String LOG_FILE = "serverLog.txt";
-
-    private static FileWriter logWriter;
+    private static final int LOG_SIZE = 1000;
 
     private static SecretKey Nonce; 
 
     private static SignUpHandlerInterface servidor;
     private static SecretKey tokenServidor;
 
+    private static String nuestroUsuario;
+
     private static HashMap<String, Usuario> amigos;
     private static HashMap<String, SecretKey> claves;
     private static HashMap<String, MessageLog> chatLogs;
+        private static ArrayList<String> solicitudes;
 
     private static VentanaPrincipal ventana;
 
-    private static String nuestroUsuario;
-    private static ArrayList<String> solicitudes;
-
     public static void main(String[] args) {
-
-        logWriter = startLogging();
-        if(logWriter == null) {
-            System.out.println("No se pudo acceder al archivo de registro. Logging deshabilitado.");
-        }
-
         servidor = connectToServer();
 
-        chatLogs = new HashMap<>();
-        amigos = new HashMap<>();
-        solicitudes = new ArrayList<>();
-        claves = new HashMap<>();
+        initDataStructures();
 
-        if(servidor == null || amigos == null) {
+        if(servidor == null) {
             return;
         }
 
         new InicioSesion(servidor);
-    }
-
-    private static FileWriter startLogging() {
-        FileWriter logWriter;
-        try {
-            logWriter = new FileWriter(LOG_FILE);
-        } catch(IOException err) {
-            System.out.println( "Error al acceder al archivo "+LOG_FILE+"\n\t"+err.getMessage());
-            return null;
-        }
-        return logWriter;
     }
 
     private static SignUpHandlerInterface connectToServer() {
@@ -108,6 +83,16 @@ public class Cliente {
         return servidor;
     }
 
+    private static void initDataStructures() {
+        chatLogs = new HashMap<>();
+        amigos = new HashMap<>();
+        claves = new HashMap<>();
+        solicitudes = new ArrayList<>();
+    }
+
+    // -- Getters, Setters et al. --
+
+    // Nonce
     public static void generateNonce() {
         Nonce = Encriptado.generarClave();
     }
@@ -116,6 +101,7 @@ public class Cliente {
         return Nonce;
     }
 
+    // Token
     public static void setToken(SecretKey token) {
         tokenServidor = token;
     }
@@ -124,10 +110,9 @@ public class Cliente {
         return tokenServidor;
     }
 
-    public static void checkToken(SecretKey token) throws AuthException {
-        if(tokenServidor == null || !tokenServidor.equals(token)) {
-            throw new AuthException("El token enviado por el servidor es incorrecto. Se recomienda que reinicie su cliente.");
-        }
+    // Amigos
+    public static Set<String> getAmigos() {
+        return amigos.keySet();
     }
 
     public static void addAmigo(Usuario amigo, SecretKey clave) {
@@ -143,6 +128,14 @@ public class Cliente {
         amigos.remove(amigo);
     }
 
+
+    // Claves
+    public static SecretKey getClave(String amigo) {
+        return claves.get(amigo);
+    }
+
+
+    // Usuario
     public static void setUsuario(String usuario) {
         nuestroUsuario = usuario;
     }
@@ -151,44 +144,8 @@ public class Cliente {
         return nuestroUsuario;
     }
 
-    public static Set<String> getAmigos() {
-        return amigos.keySet();
-    }
 
-    public static SecretKey getClave(String amigo) {
-        return claves.get(amigo);
-    }
-
-    public static void setVentanaPrincipal(VentanaPrincipal ventanaPrincipal) {
-        ventana = ventanaPrincipal;
-    }
-
-    public static void logMessage(String message) {
-        if(logWriter == null)
-            return;
-
-        try {
-            logWriter.write(message+"\n");
-            logWriter.flush();
-        } catch(IOException err) {} // Ignoramos.
-    }
-
-    public static void recibirMensaje(String interlocutor, byte[] mensajeEncriptado) {
-        String mensaje = Encriptado.descifrar(mensajeEncriptado, claves.get(interlocutor));
-        if(mensaje == null) // Se ha producido un error de desencriptación, habitualmente por el uso de un clave erronea. 
-            return; // Ignoramos el mensaje, ya que no viene del remitente correcto.
-
-        MessageLog log = chatLogs.get(interlocutor);
-        
-        if(log == null) {
-            log = new MessageLog(LOG_SIZE);
-            chatLogs.put(interlocutor, log);
-        }
-
-        log.add(mensaje);
-        ventana.recibirMensaje(interlocutor, mensaje);
-    }
-
+    // Chatlogs
     public static String getChatLog(String interlocutor) {
         MessageLog logInterlocutor = chatLogs.get(interlocutor);
         if(logInterlocutor != null)
@@ -197,6 +154,7 @@ public class Cliente {
             return "";
     }
 
+    // Solicitudes
     public static void addSolicitud(String solicitante) {
         solicitudes.add(solicitante);
     }
@@ -208,5 +166,47 @@ public class Cliente {
     public static void removeSolicitud(String solicitante) {
         solicitudes.remove(solicitante);
     }
+
+
+    // Ventana principal
+    public static void setVentanaPrincipal(VentanaPrincipal ventanaPrincipal) {
+        ventana = ventanaPrincipal;
+    }
+
+
+
+    // -- Funciones del sistema --
+
+    // Comprueba la validez de un token, esto es, si coincide
+    // con el recibido del servidor al principio de la sesión.
+    public static void checkToken(SecretKey token) throws AuthException {
+        if(tokenServidor == null || !tokenServidor.equals(token)) {
+            throw new AuthException(
+                "El token enviado por el servidor es incorrecto. Se recomienda que reinicie su cliente."
+            );
+        }
+    }
+
+    // Registra la recepción de un mensaje proveniente de 'interlocutor.'
+    public static void recibirMensaje(String interlocutor, byte[] mensajeEncriptado) {
+        // El mensaje recibido debe ser desencriptado.
+        String mensaje = Encriptado.descifrar(mensajeEncriptado, claves.get(interlocutor));
+
+        if(mensaje == null) // Se ha producido un error de desencriptación, habitualmente por el uso de un clave erronea. 
+            return; // Ignoramos el mensaje, ya que no viene del remitente correcto.
+
+        MessageLog log = chatLogs.get(interlocutor);
+        if(log == null) {
+            log = new MessageLog(LOG_SIZE);
+            chatLogs.put(interlocutor, log);
+        }
+
+        log.add(mensaje);
+        ventana.recibirMensaje(interlocutor, mensaje);
+    }
+
+    
+
+    
 
 }

@@ -3,7 +3,6 @@ package alvarezferro.codis.Servidor.BBDD;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.SQLNonTransientException;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -11,6 +10,7 @@ import alvarezferro.codis.API.Excepciones.ForbiddenActionException;
 import alvarezferro.codis.API.Excepciones.ServerException;
 import alvarezferro.codis.Servidor.Servidor;
 
+// Clase que contine las interacciones con la BDD relativas a amistades y solicitudes de amistad.
 public class amistadDAO {
     private FachadaBaseDatos fbdd;
     private java.sql.Connection conexion;
@@ -20,6 +20,7 @@ public class amistadDAO {
         this.conexion = conexion;
     }
 
+    // Devuelve el conjunto de amigos de 'usuario'
     public Set<String> getAmigos(String usuario) throws ServerException {
         PreparedStatement stmAmigos=null;
         ResultSet rsAmigos;
@@ -51,6 +52,7 @@ public class amistadDAO {
         
     }
 
+    // Registra una solicitud de amistad de 'solicitante' hacia 'destinatario'
     public void enviarSolicitudAmistad(String solicitante, String destinatario) throws ServerException, ForbiddenActionException {
         PreparedStatement stmSolicitud=null;
         
@@ -68,9 +70,11 @@ public class amistadDAO {
             Servidor.logMessage("Error al añadir una solicitud de amistad de "+solicitante+" a "+destinatario+":\n\t"+err.getMessage());
             fbdd.tryRollback();
 
+            // Error de integridad genérico
             if("23000".equals(err.getSQLState()))
                 throw new ForbiddenActionException("Los usuarios indicados ya tienen una relación de amistad");
 
+            // Violación de una regla de clave foránea.
             if("23503".equals(err.getSQLState()))
                 throw new ForbiddenActionException("No existe el usuario indicado");
 
@@ -83,6 +87,7 @@ public class amistadDAO {
         }
     }
 
+    // Registra la aceptación de una solicitud de amistad pre-existente de 'solicitante' hacia 'destinatario'
     public void aceptarSolicitudAmistad(String destinatario, String solicitante) throws ServerException, ForbiddenActionException {
         PreparedStatement stmCrearAmistad=null;
 
@@ -100,6 +105,7 @@ public class amistadDAO {
             Servidor.logMessage("Error al añadir una relacion de amistad a la base de datos:\n\t"+err.getMessage());
             fbdd.tryRollback();
 
+            // Error de integridad genérico
             if("23000".equals(err.getSQLState()))
                 throw new ForbiddenActionException("No existe una solicitud de amistad de "+solicitante+" hacia "+destinatario+".");
 
@@ -112,6 +118,7 @@ public class amistadDAO {
         }
     }
 
+    // Elimina una solicitud de amistad pendiente de 'solicitante' hacia 'destinatario'
     public void eliminarSolicitudAmistad(String solicitante, String destinatario) throws ServerException, ForbiddenActionException {
         PreparedStatement stmEliminarSolicitud=null;
 
@@ -138,6 +145,7 @@ public class amistadDAO {
         }
     }
 
+    // Elimina una relación de amistad entre "amigo1" y "amigo2"
     public void eliminarAmistad(String amigo1, String amigo2) throws ServerException, ForbiddenActionException {
         PreparedStatement stmEliminarAmistad=null;
 
@@ -166,6 +174,7 @@ public class amistadDAO {
         }
     }
 
+    // Obtiene el conjunto de solicitudes de amistad pendientes que han sido enviadas a 'destinatario'
     public Set<String> getSolicitudesPendientes(String destinatario) throws ServerException {
         PreparedStatement stmSolicitudes=null;
         ResultSet rsSolicitudes;

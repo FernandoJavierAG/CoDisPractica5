@@ -25,8 +25,6 @@ public class ModeloListaSolicitudes extends AbstractListModel<String> {
     }
 
     public void borrarElemento(int i){
-        String e;
-        e=this.elementos.get(i);
         this.elementos.remove(i);
         fireIntervalRemoved(this,i,i);
     }

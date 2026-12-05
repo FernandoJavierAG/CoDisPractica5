@@ -15,17 +15,17 @@ public interface CallbackHandlerInterface extends Remote {
     // token es el token de autenticación que usarán ambos una vez que se inicia la sesion
     public void conectarAcknowledgement(SecretKey Nonce, SecretKey token) throws RemoteException;
 
-    // Funcion llamada por el Servidor cada vez que un amigo pasa a estar offline.
+    // Funcion  llamada por el Servidor que comunica a un cliente la referencia remota de un amigo.
+    public void conectarAmigo(SecretKey token, Usuario amigo, SecretKey clave) throws RemoteException;
+
+    // Funcion llamada por el Servidor cada vez que un amigo, 'usuario', pasa a estar offline.
     public void notificarCierreSesion(SecretKey token, String usuario) throws RemoteException;
 
-    // Funcion llamada por el Servidor cuando 'usuario' le envia una solicitud de amistad.
+    // Funcion llamada por el Servidor cuando 'usuario' le envia una solicitud de amistad al cliente.
     public void notificarSolicitudAmistad(SecretKey token, String usuario) throws RemoteException;
 
-    // Funcion llamada por el Servidor cuando 'destinatario' acepta una solicitud de amistade que le envió previamente.
+    // Funcion llamada por el Servidor cuando 'destinatario' acepta una solicitud de amistade que le envió previamente el cliente.
     public void notificarSolicitudAceptada(SecretKey token, String destinatario) throws RemoteException;
-
-    // Funcion  llamada por el Servidor que comunica a un cliente las referencias remotas de un amigo.
-    public void conectarAmigo(SecretKey token, Usuario amigo, SecretKey clave) throws RemoteException;
 
     // Funcion llamada por el usuario 'remitente' para enviar un mensaje al cliente.
     public void enviarMensaje(String remitente, byte[] mensajeEncriptado) throws RemoteException;

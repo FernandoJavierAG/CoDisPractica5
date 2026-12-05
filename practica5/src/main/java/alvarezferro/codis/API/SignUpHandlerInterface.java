@@ -10,9 +10,8 @@ import alvarezferro.codis.API.Excepciones.ForbiddenActionException;
 import alvarezferro.codis.API.Excepciones.ServerException;
 
 // Objeto remoto del Servidor, empleado en la comunicación con clientes.
-// Todas las funciones deben solicitar autenticación.
-
-// Los valores de retorno son codigos de error, con valores enumerados en la clase CodigosError de este paquete.
+// Todas las funciones deben solicitar autenticación por parte del cliente,
+// bien mediante sus credenciales, o el token de sesión que le sea concedido.
 public interface SignUpHandlerInterface extends Remote {
 
     // Función que llama un cliente para crear una cuenta en el servidor.
