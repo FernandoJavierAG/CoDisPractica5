@@ -54,17 +54,25 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         fbdd.modificarContrasena(userName, newPassword);
     }
 
-    public void conectarCliente(String userName, String password, CallbackHandlerInterface cliente) 
+    public void conectarCliente(String userName, String password, CallbackHandlerInterface cliente, SecretKey Nonce) 
         throws ServerException, AuthException
     {
         autenticarUsuario(userName, password);
 
         Usuario nuevoUsuario = new Usuario(userName, cliente);
-        Servidor.addUsuario(nuevoUsuario);       
-        Servidor.notificarSolicitudesPendientes(nuevoUsuario);        
+
+        SecretKey token = Encriptado.generarClave();
+        try {
+            cliente.conectarAcknowledgement(Nonce, token);
+        } catch (RemoteException err) {
+            Servidor.logMessage("Error de conexion con el nuevo usuario. Abortando...");
+            throw new ServerException("El servidor no pudo comunicarse con el cliente.");
+        }
+
+        Servidor.addUsuario(nuevoUsuario, token);
+        Servidor.notificarSolicitudesPendientes(nuevoUsuario);  
 
         Set<String> amigos = getAmigos(userName);
-
         for(String amigo : amigos) {
             Usuario usrAmigo = Servidor.getUsuario(amigo);
             
@@ -72,9 +80,8 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
                 continue;
 
             SecretKey clavePrivada = Encriptado.generarClave();
-        
             try {
-                nuevoUsuario.getReferencia().conectarAmigo(usrAmigo, clavePrivada);
+                nuevoUsuario.getReferencia().conectarAmigo(Servidor.getToken(nuevoUsuario), usrAmigo, clavePrivada);
             } catch(RemoteException err) {
                 Servidor.logMessage("Error de conexion con el nuevo usuario. Abortando...");
                 Servidor.removeUsuario(userName);
@@ -83,7 +90,7 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
             }
         
             try {
-                usrAmigo.getReferencia().conectarAmigo(nuevoUsuario, clavePrivada);
+                usrAmigo.getReferencia().conectarAmigo(Servidor.getToken(usrAmigo), nuevoUsuario, clavePrivada);
             } catch (RemoteException err) {
                 Servidor.logMessage("Error al conectar con el amigo "+ amigo+". Continuando...");
                 continue;
@@ -92,19 +99,19 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         }
     }
 
-    public void cerrarSesion(String userName, String password) 
+    public void cerrarSesion(String userName, SecretKey token) 
         throws ServerException, AuthException
     {
-        autenticarUsuario(userName, password);
+        Servidor.checkToken(userName, token);
 
         Servidor.notificarCierreSesion(userName);
         Servidor.removeUsuario(userName);
     }
 
-    public void enviarSolicitudAmistad(String userName, String password, String destinatario) 
+    public void enviarSolicitudAmistad(String userName, SecretKey token, String destinatario) 
         throws ServerException, AuthException, ForbiddenActionException
     {
-        autenticarUsuario(userName, password);
+        Servidor.checkToken(userName, token);
 
         Servidor.logMessage("Registrando solicitud de amistad de "+userName+" a "+destinatario);
 
@@ -112,7 +119,7 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
 
         if(usrDestinatario != null) { // Esta en linea en este momento.
             try {
-                usrDestinatario.getReferencia().notificarSolicitudAmistad(userName);
+                usrDestinatario.getReferencia().notificarSolicitudAmistad(Servidor.getToken(usrDestinatario),userName);
             } catch(RemoteException err) {
                 Servidor.logMessage("\tNo se ha podido notificar la solicitud:\n\t\t"+err.getMessage());
             } // La ignoramos. Ya sera notificado la proxima vez que inicie sesión.
@@ -121,10 +128,10 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         fbdd.enviarSolicitudAmistad(userName, destinatario);
     }
 
-    public void aceptarSolicitudAmistad(String userName, String password, String solicitante) 
+    public void aceptarSolicitudAmistad(String userName, SecretKey token, String solicitante) 
         throws ServerException, AuthException, ForbiddenActionException
     {
-        autenticarUsuario(userName, password);
+        Servidor.checkToken(userName, token);
 
         Servidor.logMessage("Registrando aceptacion de amistad de "+solicitante+" a "+userName);
         
@@ -134,7 +141,7 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         Usuario usrDestinatario = Servidor.getUsuario(userName);
         if(usrSolicitante != null) {
             try {
-                usrSolicitante.getReferencia().notificarSolicitudAceptada(userName);
+                usrSolicitante.getReferencia().notificarSolicitudAceptada(Servidor.getToken(usrSolicitante), userName);
             } catch(RemoteException err) {
                 Servidor.logMessage("\tNo se ha podido notificar la aceptacion:\n\t\t"+err.getMessage());
             }
@@ -143,36 +150,36 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
         if(usrSolicitante != null && usrDestinatario != null) { // Ambos en linea.
             SecretKey clavePrivada = Encriptado.generarClave();
             try {
-                usrSolicitante.getReferencia().conectarAmigo(usrDestinatario, clavePrivada);
-                usrDestinatario.getReferencia().conectarAmigo(usrSolicitante, clavePrivada);
+                usrSolicitante.getReferencia().conectarAmigo(Servidor.getToken(usrSolicitante), usrDestinatario, clavePrivada);
+                usrDestinatario.getReferencia().conectarAmigo(Servidor.getToken(usrDestinatario),usrSolicitante, clavePrivada);
             } catch(RemoteException err) {}        
         }
     }
 
-    public void rechazarSolicitudAmistad(String userName, String password, String solicitante) 
+    public void rechazarSolicitudAmistad(String userName, SecretKey token, String solicitante) 
         throws ServerException, AuthException, ForbiddenActionException
     {
-        autenticarUsuario(userName, password);
+        Servidor.checkToken(userName, token);
 
         Servidor.logMessage("Eliminando solicitud de amistad de "+solicitante+" a "+userName+" por rechazo de "+userName);
         
         fbdd.eliminarSolicitudAmistad(solicitante, userName);        
     }
 
-    public void cancelarSolicitudAmistad(String userName, String password, String destinatario) 
+    public void cancelarSolicitudAmistad(String userName, SecretKey token, String destinatario) 
         throws ServerException, AuthException, ForbiddenActionException
     {
-        autenticarUsuario(userName, password);
+        Servidor.checkToken(userName, token);
 
         Servidor.logMessage("Eliminando solicitud de amistad de "+userName+" a "+destinatario+" por rechazo de "+userName);
         
         fbdd.eliminarSolicitudAmistad(userName, destinatario);
     }
 
-    public void eliminarAmistad(String userName, String password, String amigo) 
+    public void eliminarAmistad(String userName, SecretKey token, String amigo) 
         throws ServerException, AuthException, ForbiddenActionException
     {
-        autenticarUsuario(userName, password);
+        Servidor.checkToken(userName, token);
 
         Servidor.logMessage("Eliminando amistad entre "+userName+" y "+amigo+" por rechazo de "+userName);
         
@@ -183,9 +190,9 @@ public class SignUpHandler extends UnicastRemoteObject implements SignUpHandlerI
 
         try {
         if(usrSolicitante != null)
-            usrSolicitante.getReferencia().notificarCierreSesion(usrAmigo.getUserName());
+            usrSolicitante.getReferencia().notificarCierreSesion(Servidor.getToken(usrSolicitante), usrAmigo.getUserName());
         if(usrAmigo != null)
-            usrAmigo.getReferencia().notificarCierreSesion(usrSolicitante.getUserName());
+            usrAmigo.getReferencia().notificarCierreSesion(Servidor.getToken(usrAmigo), usrSolicitante.getUserName());
         } catch(RemoteException err) {}       
     }
 }

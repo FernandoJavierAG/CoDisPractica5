@@ -140,7 +140,7 @@ public class VentanaSolicitudes extends JFrame {
         ModeloListaSolicitudes m = (ModeloListaSolicitudes) listaSolicitudes.getModel();
         String solicitante = m.getElementAt(listaSolicitudes.getSelectedIndex());
         try {
-            servidor.aceptarSolicitudAmistad(Cliente.getUsuario(),Cliente.getContrasena(),solicitante);
+            servidor.aceptarSolicitudAmistad(Cliente.getUsuario(),Cliente.getToken(),solicitante);
             m.borrarElemento(listaSolicitudes.getSelectedIndex());
             Cliente.removeSolicitud(solicitante);
             mensajeInformativo1.setText("Ahora "+solicitante+"y tú sois amigos. Podéis empezar ya a conversar!");
@@ -160,7 +160,7 @@ public class VentanaSolicitudes extends JFrame {
         ModeloListaSolicitudes m = (ModeloListaSolicitudes) listaSolicitudes.getModel();
         String solicitante = m.getElementAt(listaSolicitudes.getSelectedIndex());
         try {
-            servidor.rechazarSolicitudAmistad(Cliente.getUsuario(),Cliente.getContrasena(),solicitante);
+            servidor.rechazarSolicitudAmistad(Cliente.getUsuario(),Cliente.getToken(),solicitante);
             m.borrarElemento(listaSolicitudes.getSelectedIndex());
             Cliente.removeSolicitud(solicitante);
             mensajeInformativo1.setText("Has rechazado la solicitud de "+solicitante+"...");
@@ -178,7 +178,7 @@ public class VentanaSolicitudes extends JFrame {
 
     private void enviarSolicitud() {
         try {
-            servidor.enviarSolicitudAmistad(Cliente.getUsuario(),Cliente.getContrasena(),campoUsuario.getText());
+            servidor.enviarSolicitudAmistad(Cliente.getUsuario(),Cliente.getToken(),campoUsuario.getText());
             JOptionPane.showMessageDialog(null,
                 "Le has enviado una solicitud de amistad a "+campoUsuario.getText()+". Responderá?");
             campoUsuario.setText("");

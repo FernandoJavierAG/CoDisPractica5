@@ -226,7 +226,7 @@ public class VentanaPrincipal extends JFrame {
 
     public void cerrarSesion() {
         try {
-            servidor.cerrarSesion(Cliente.getUsuario(), Cliente.getContrasena());
+            servidor.cerrarSesion(Cliente.getUsuario(), Cliente.getToken());
             System.exit(0);
         } catch(RemoteException | ServerException err){
             JOptionPane.showMessageDialog(null,

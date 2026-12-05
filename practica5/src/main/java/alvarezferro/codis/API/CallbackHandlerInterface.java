@@ -5,20 +5,27 @@ import java.rmi.RemoteException;
 
 import javax.crypto.SecretKey;
 
-// Objeto remoto del cliente, empleado para la interacción con el Servidor.
+// Objeto remoto del cliente, empleado para la interacción con el Servidor y otros Clientes.
+// Aquellas llamdas que provengan del servidor deberán estar acompañadas de un token que
+// verifique su identidad.
 public interface CallbackHandlerInterface extends Remote {
 
+    // Función llamada por el Servidor para completar el inicio de sesión.
+    // Nonce es el valor enviado por el cliente en su llamada, para verificar la identidad del servidor.
+    // token es el token de autenticación que usarán ambos una vez que se inicia la sesion
+    public void conectarAcknowledgement(SecretKey Nonce, SecretKey token) throws RemoteException;
+
     // Funcion llamada por el Servidor cada vez que un amigo pasa a estar offline.
-    public void notificarCierreSesion(String usuario) throws RemoteException;
+    public void notificarCierreSesion(SecretKey token, String usuario) throws RemoteException;
 
     // Funcion llamada por el Servidor cuando 'usuario' le envia una solicitud de amistad.
-    public void notificarSolicitudAmistad(String usuario) throws RemoteException;
+    public void notificarSolicitudAmistad(SecretKey token, String usuario) throws RemoteException;
 
     // Funcion llamada por el Servidor cuando 'destinatario' acepta una solicitud de amistade que le envió previamente.
-    public void notificarSolicitudAceptada(String destinatario) throws RemoteException;
+    public void notificarSolicitudAceptada(SecretKey token, String destinatario) throws RemoteException;
 
-    // Funcion que comunica a un cliente las referencias remotas de un amigo.
-    public void conectarAmigo(Usuario amigo, SecretKey clave) throws RemoteException;
+    // Funcion  llamada por el Servidor que comunica a un cliente las referencias remotas de un amigo.
+    public void conectarAmigo(SecretKey token, Usuario amigo, SecretKey clave) throws RemoteException;
 
     // Funcion llamada por el usuario 'remitente' para enviar un mensaje al cliente.
     public void enviarMensaje(String remitente, byte[] mensajeEncriptado) throws RemoteException;

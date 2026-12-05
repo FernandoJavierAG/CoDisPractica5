@@ -5,9 +5,11 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.Set;
 
 import javax.crypto.SecretKey;
+import javax.swing.JOptionPane;
 
 import alvarezferro.codis.API.CallbackHandlerInterface;
 import alvarezferro.codis.API.Usuario;
+import alvarezferro.codis.API.Excepciones.AuthException;
 import alvarezferro.codis.Cliente.UI.VentanaPrincipal;
 
 public class CallbackHandler extends UnicastRemoteObject implements CallbackHandlerInterface {
@@ -21,7 +23,22 @@ public class CallbackHandler extends UnicastRemoteObject implements CallbackHand
         
     }
 
-    public void notificarCierreSesion(String usuario) {
+    public void conectarAcknowledgement(SecretKey Nonce, SecretKey token) {
+        if(Cliente.getToken()!= null)
+            return;
+        
+        if(Cliente.getNonce().equals(Nonce))
+            Cliente.setToken(token);
+    }
+
+    public void notificarCierreSesion(SecretKey token, String usuario) {
+        try {
+            Cliente.checkToken(token);
+        } catch (AuthException err) {
+            JOptionPane.showMessageDialog(ventanaPrincipal, err.getMessage());
+            return;
+        }
+
         Cliente.removeAmigo(usuario);
         ventanaPrincipal.removeAmigoEnLinea(usuario);
         ventanaPrincipal.disponerChats();
@@ -29,15 +46,35 @@ public class CallbackHandler extends UnicastRemoteObject implements CallbackHand
         //ventanaPrincipal.notificarCierreSesion(usuario);
     }
 
-    public void notificarSolicitudAmistad(String usuario) {
+    public void notificarSolicitudAmistad(SecretKey token, String usuario) {
+        try {
+            Cliente.checkToken(token);
+        } catch (AuthException err) {
+            JOptionPane.showMessageDialog(ventanaPrincipal, err.getMessage());
+            return;
+        }
+
         Cliente.addSolicitud(usuario);
     }
 
-    public void notificarSolicitudAceptada(String destinatario) {
+    public void notificarSolicitudAceptada(SecretKey token, String destinatario) {
+        try {
+            Cliente.checkToken(token);
+        } catch (AuthException err) {
+            JOptionPane.showMessageDialog(ventanaPrincipal, err.getMessage());
+            return;
+        }
 
     }
 
-    public void conectarAmigo(Usuario amigo, SecretKey clave) {
+    public void conectarAmigo(SecretKey token, Usuario amigo, SecretKey clave) {
+        try {
+            Cliente.checkToken(token);
+        } catch (AuthException err) {
+            JOptionPane.showMessageDialog(ventanaPrincipal, err.getMessage()+"Hola");
+            return;
+        }
+        
         Cliente.addAmigo(amigo, clave);
 
         if(ventanaPrincipal != null) {

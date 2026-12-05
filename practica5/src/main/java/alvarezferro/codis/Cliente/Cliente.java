@@ -18,6 +18,7 @@ import alvarezferro.codis.API.Encriptado;
 import alvarezferro.codis.API.Red;
 import alvarezferro.codis.API.SignUpHandlerInterface;
 import alvarezferro.codis.API.Usuario;
+import alvarezferro.codis.API.Excepciones.AuthException;
 import alvarezferro.codis.Cliente.UI.InicioSesion;
 import alvarezferro.codis.Cliente.UI.VentanaPrincipal;
 
@@ -28,7 +29,10 @@ public class Cliente {
 
     private static FileWriter logWriter;
 
+    private static SecretKey Nonce; 
+
     private static SignUpHandlerInterface servidor;
+    private static SecretKey tokenServidor;
 
     private static HashMap<String, Usuario> amigos;
     private static HashMap<String, SecretKey> claves;
@@ -36,7 +40,7 @@ public class Cliente {
 
     private static VentanaPrincipal ventana;
 
-    private static String nuestroUsuario,nuestraContrasena;
+    private static String nuestroUsuario;
     private static ArrayList<String> solicitudes;
 
     public static void main(String[] args) {
@@ -58,18 +62,6 @@ public class Cliente {
         }
 
         new InicioSesion(servidor);
-
-        java.util.Scanner entrada = new java.util.Scanner(System.in);
-        entrada.nextLine();
-        String mensaje = "Probando probando";
-        javax.crypto.SecretKey clave = Encriptado.generarClave();
-        byte[] encriptado = Encriptado.cifrar(mensaje, clave);
-
-        claves.put("Manuel", clave);
-        recibirMensaje("Manuel", encriptado);
-        
-        entrada.nextLine();
-        entrada.nextLine();
     }
 
     private static FileWriter startLogging() {
@@ -116,6 +108,28 @@ public class Cliente {
         return servidor;
     }
 
+    public static void generateNonce() {
+        Nonce = Encriptado.generarClave();
+    }
+
+    public static SecretKey getNonce() {
+        return Nonce;
+    }
+
+    public static void setToken(SecretKey token) {
+        tokenServidor = token;
+    }
+
+    public static SecretKey getToken() {
+        return tokenServidor;
+    }
+
+    public static void checkToken(SecretKey token) throws AuthException {
+        if(tokenServidor == null || !tokenServidor.equals(token)) {
+            throw new AuthException("El token enviado por el servidor es incorrecto. Se recomienda que reinicie su cliente.");
+        }
+    }
+
     public static void addAmigo(Usuario amigo, SecretKey clave) {
         amigos.put(amigo.getUserName(), amigo);
         claves.put(amigo.getUserName(), clave);
@@ -133,16 +147,8 @@ public class Cliente {
         nuestroUsuario = usuario;
     }
 
-    public static void setContrasena(String contrasena) {
-        nuestraContrasena = contrasena;
-    }
-
     public static String getUsuario() {
         return nuestroUsuario;
-    }
-
-    public static String getContrasena() {
-        return nuestraContrasena;
     }
 
     public static Set<String> getAmigos() {
@@ -169,6 +175,8 @@ public class Cliente {
 
     public static void recibirMensaje(String interlocutor, byte[] mensajeEncriptado) {
         String mensaje = Encriptado.descifrar(mensajeEncriptado, claves.get(interlocutor));
+        if(mensaje == null) // Se ha producido un error de desencriptación, habitualmente por el uso de un clave erronea. 
+            return; // Ignoramos el mensaje, ya que no viene del remitente correcto.
 
         MessageLog log = chatLogs.get(interlocutor);
         

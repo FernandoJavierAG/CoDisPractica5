@@ -7,6 +7,7 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
+import java.security.KeyStore.SecretKeyEntry;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,10 +15,13 @@ import java.util.Map;
 import java.util.Scanner;
 import java.util.Set;
 
+import javax.crypto.SecretKey;
+
 import alvarezferro.codis.Servidor.BBDD.FachadaBaseDatos;
 import alvarezferro.codis.API.Encriptado;
 import alvarezferro.codis.API.Red;
 import alvarezferro.codis.API.Usuario;
+import alvarezferro.codis.API.Excepciones.AuthException;
 import alvarezferro.codis.API.Excepciones.ServerException;
 
 public class Servidor {
@@ -31,6 +35,7 @@ public class Servidor {
     static SignUpHandler objetoServidor;
 
     static Map<String, Usuario> Usuarios;
+    static Map<String, SecretKey> Tokens;
 
     public static void main(String[] args) {
 
@@ -41,6 +46,7 @@ public class Servidor {
         }
 
         Usuarios = new HashMap<>();
+        Tokens = new HashMap<>();
         
         fbdd = connectToDatabase();
 
@@ -135,14 +141,16 @@ public class Servidor {
         } catch(IOException err) {} // Ignoramos.
     }
 
-    protected static void addUsuario(Usuario usuario) {
+    protected static void addUsuario(Usuario usuario, SecretKey token) {
         Usuarios.put(usuario.getUserName(), usuario);
+        Tokens.put(usuario.getUserName(), token);
 
         logMessage("Usuario "+usuario.getUserName()+" en linea.");
     }
 
     protected static void removeUsuario(String usuario) {
         Usuarios.remove(usuario);
+        Tokens.remove(usuario);
     }
 
     protected static Usuario getUsuario(String userName) {
@@ -160,11 +168,27 @@ public class Servidor {
         return resultado;
     }
 
+    // Funciones del sistema
+
+    protected static SecretKey getToken(String userName) {
+        return Tokens.get(userName);
+    }
+
+    protected static SecretKey getToken(Usuario user) {
+        return Tokens.get(user.getUserName());
+    }
+
+    protected static void checkToken(String userName, SecretKey token) throws AuthException {
+        SecretKey claveAlmacenada = Tokens.get(userName);
+        if(claveAlmacenada == null || !claveAlmacenada.equals(token))
+            throw new AuthException("El token de sesión enviado es incorrecto. Reinicie su cliente.");
+    }
+
     protected static void notificarSolicitudesPendientes(Usuario usuario) {
         try {
         Set<String> solicitudesPendientes = fbdd.getSolicitudesPendientes(usuario.getUserName());;
         for(String solicitante : solicitudesPendientes) 
-                usuario.getReferencia().notificarSolicitudAmistad(solicitante);
+                usuario.getReferencia().notificarSolicitudAmistad(Tokens.get(usuario.getUserName()), solicitante);
         } catch(RemoteException | ServerException err) {}
     }
 
@@ -184,7 +208,7 @@ public class Servidor {
             try {
                 Usuario amigoUsr;
                 if((amigoUsr =getUsuario(amigo)) != null) {
-                    amigoUsr.getReferencia().notificarCierreSesion(usuario);
+                    amigoUsr.getReferencia().notificarCierreSesion(Tokens.get(amigo), usuario);
                    logMessage("\t Notificacion de cierre de sesion enviada a "+amigo);
                 }
             } catch(RemoteException err) {
