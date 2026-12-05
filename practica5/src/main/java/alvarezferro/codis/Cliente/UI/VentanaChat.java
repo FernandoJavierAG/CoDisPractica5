@@ -27,9 +27,40 @@ public class VentanaChat extends JFrame {
         this.ventanaPrincipal = ventanaPrincipal;
         this.interlocutor = interlocutor;
 
+        String fullLog = Cliente.getChatLog(interlocutor.getUserName());
+        initComponents(fullLog);
+        
+        pack();
+        setVisible(true);
+    }
+
+    public VentanaChat(VentanaPrincipal ventanaPrincipal, Usuario interlocutor, StyledDocument contenido) throws RemoteException {
+        this.ventanaPrincipal = ventanaPrincipal;
+        this.interlocutor = interlocutor;
+
+        String fullLog = Cliente.getChatLog(interlocutor.getUserName());
+        initComponents(fullLog);
+
+        panelMensajesRecibidos.setStyledDocument(contenido);
+
+        StyledDocument mensajes = panelMensajesRecibidos.getStyledDocument();
+        SimpleAttributeSet izquierda = new SimpleAttributeSet();
+        StyleConstants.setAlignment(izquierda, StyleConstants.ALIGN_LEFT);
+        mensajes.setParagraphAttributes(panelMensajesRecibidos.getText().length(),fullLog.length(), izquierda, false);
+        try {
+            mensajes.insertString(mensajes.getLength(),fullLog+"\n",null);
+        } catch (BadLocationException err) {
+            System.out.println("UPS");
+        }
+        
+        pack();
+        setVisible(true);
+    }
+
+    private void initComponents(String fullLog) {
         //Se inicializan las características generales de la ventana
         setTitle("Conversación con "+interlocutor.getUserName());
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         setLocationRelativeTo(null);
         setPreferredSize(new Dimension(300,600));
         getContentPane().setLayout(new GridBagLayout());
@@ -42,10 +73,10 @@ public class VentanaChat extends JFrame {
         //El panel de mensajes ocupa dos filas y tres columnas
         panelMensajesRecibidos = new JTextPane();
         panelMensajesRecibidos.setEditable(false);
-        if(Cliente.getChatLog(interlocutor.getUserName()).equals(""))
-            panelMensajesRecibidos.setText(Cliente.getChatLog(interlocutor.getUserName()));
+        if(fullLog.equals(""))
+            panelMensajesRecibidos.setText(fullLog);
         else
-            panelMensajesRecibidos.setText(Cliente.getChatLog(interlocutor.getUserName())+"\n");
+            panelMensajesRecibidos.setText(fullLog+"\n");
         c.gridx = 0;
         c.gridy = 0;
         c.gridheight = 2;
@@ -78,7 +109,8 @@ public class VentanaChat extends JFrame {
         c.weightx = 0;
         botonEnvio.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                enviarMensaje(campoMensaje.getText());
+                if(!campoMensaje.getText().isBlank())
+                    enviarMensaje(campoMensaje.getText());
             }
         });
         getRootPane().setDefaultButton(botonEnvio);
@@ -86,18 +118,15 @@ public class VentanaChat extends JFrame {
 
         getRootPane().registerKeyboardAction(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                dispose();
+                cerrarVentana();
             }
         }, KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
 
         this.addWindowListener(new WindowAdapter() {
             public void windowClosing(WindowEvent e ) {
-                ventanaPrincipal.cerrarChat(interlocutor.getUserName());
+                cerrarVentana();
             }
         });
-        
-        pack();
-        setVisible(true);
     }
 
     public void enviarMensaje(String mensaje) {
@@ -130,6 +159,12 @@ public class VentanaChat extends JFrame {
         } catch (BadLocationException err) {
             System.out.println("UPS");
         }
+    }
+
+    private void cerrarVentana() {
+        ventanaPrincipal.almacenarContenidoChat(interlocutor.getUserName(), panelMensajesRecibidos.getStyledDocument());
+        ventanaPrincipal.cerrarChat(interlocutor.getUserName());
+        dispose();
     }
     
 }

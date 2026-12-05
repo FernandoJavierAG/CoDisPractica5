@@ -1,6 +1,8 @@
 package alvarezferro.codis.Cliente.UI;
 
 import javax.swing.*;
+import javax.swing.text.StyledDocument;
+
 import java.awt.*;
 import java.awt.event.*;
 import java.rmi.RemoteException;
@@ -20,6 +22,7 @@ public class VentanaPrincipal extends JFrame {
     ArrayList<String> ultimosConectados,ultimosDesconectados,ultimasRecibidas,ultimasAceptadas;
 
     HashMap<String, VentanaChat> chatsAbiertos;
+    HashMap<String, StyledDocument> contenidoChatsAbiertos;
 
     JLabel mensajeInformativo1,mensajeInformativo2,ultimasConexiones,ultimasDesconexiones;
     JButton botonModificarContrasena,botonConsultarSolicitudes,botonCerrarSesion,botonEliminarAmistad;
@@ -52,6 +55,7 @@ public class VentanaPrincipal extends JFrame {
         }
 
         chatsAbiertos = new HashMap<>();
+        contenidoChatsAbiertos = new HashMap<>();
         ultimosConectados = new ArrayList<>();
         ultimosDesconectados = new ArrayList<>();
         ultimasAceptadas = new ArrayList<>();
@@ -126,8 +130,12 @@ public class VentanaPrincipal extends JFrame {
 
     private void iniciarChat(String interlocutor) {
         try {
-            if(chatsAbiertos.get(interlocutor) == null)
-                chatsAbiertos.put(interlocutor, new VentanaChat(this,Cliente.getAmigo(interlocutor)));
+            if(chatsAbiertos.get(interlocutor) == null) {
+                if(contenidoChatsAbiertos.get(interlocutor) == null)
+                    chatsAbiertos.put(interlocutor, new VentanaChat(this,Cliente.getAmigo(interlocutor)));
+                else
+                    chatsAbiertos.put(interlocutor, new VentanaChat(this,Cliente.getAmigo(interlocutor),contenidoChatsAbiertos.get(interlocutor)));
+            }
             else
                 chatsAbiertos.get(interlocutor).setVisible(true);
             for(JColoredButton botonInicioChat : amigosEnLinea) {
@@ -188,6 +196,10 @@ public class VentanaPrincipal extends JFrame {
                     ultimosDesconectados.remove(0);
             }
         }
+    }
+
+    public void almacenarContenidoChat(String amigo, StyledDocument contenido) {
+        contenidoChatsAbiertos.put(amigo,contenido);
     }
 
     public void disponerChats() {

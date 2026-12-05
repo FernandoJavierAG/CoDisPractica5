@@ -150,6 +150,17 @@ public class Cliente {
     // Chatlogs
     public static String getChatLog(String interlocutor) {
         MessageLog logInterlocutor = chatLogs.get(interlocutor);
+        if(logInterlocutor != null) {
+            String fullLog = logInterlocutor.getFullLog();
+            logInterlocutor.clear();
+            return fullLog;
+        }
+        else 
+            return "";
+    }
+
+    public static String getAndPreserveChatLog(String interlocutor) {
+        MessageLog logInterlocutor = chatLogs.get(interlocutor);
         if(logInterlocutor != null)
             return logInterlocutor.getFullLog();
         else 
@@ -169,7 +180,7 @@ public class Cliente {
         solicitudes.remove(solicitante);
     }
 
-    //Lista completa de amigos
+    // Lista completa de amigos
     public static void addToListaAmigos(String amigo) {
         listaAmigos.remove(amigo);
     }
