@@ -158,8 +158,6 @@ public class Servidor {
     protected static void addUsuario(Usuario usuario, SecretKey token) {
         Usuarios.put(usuario.getUserName(), usuario);
         Tokens.put(usuario.getUserName(), token);
-
-        logMessage("Usuario "+usuario.getUserName()+" en linea.");
     }
 
     protected static Usuario getUsuario(String userName) {
@@ -219,7 +217,7 @@ public class Servidor {
 
     // Notifica a un usuario las solicitudes de amistad que tiene pendientes.
     public static void notificarSolicitudesPendientes(Usuario usuario) {
-        logMessage("Notificando solicitudes de amistad pendientes de "+usuario+"...");
+        logMessage("Notificando solicitudes de amistad pendientes de "+usuario.getUserName()+"...");
         try {
         Set<String> solicitudesPendientes = fbdd.getSolicitudesPendientes(usuario.getUserName());;
         for(String solicitante : solicitudesPendientes) 
