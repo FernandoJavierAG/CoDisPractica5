@@ -93,9 +93,9 @@ public class ModificacionContrasena extends JDialog {
             JOptionPane.showMessageDialog(null,"Registro realizado con éxito");           
             this.dispose();
         } catch (RemoteException | ServerException err) {
-            System.out.println("Error al conectar cliente:\n\t"+err.getMessage());
+           JOptionPane.showMessageDialog(null, "Error al conectar cliente:\n\t"+err.getMessage());
         } catch (AuthException err) {
-            System.out.println("Error de autenticacion:\n\t"+err.getMessage());
+            JOptionPane.showMessageDialog(null, "Error de autenticacion:\n\t"+err.getMessage());
             return;
         }
         

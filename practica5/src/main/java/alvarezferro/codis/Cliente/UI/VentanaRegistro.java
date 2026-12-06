@@ -98,15 +98,14 @@ public class VentanaRegistro extends JDialog {
     }
 
     private void inscribirUsuario(String userName, String password) {
-
         try {
             servidor.inscribirUsuario(userName, password); 
             JOptionPane.showMessageDialog(null,"Registro realizado con éxito");           
             this.dispose();
         } catch (RemoteException | ServerException err) {
-            System.out.println("Error al conectar cliente:\n\t"+err.getMessage());
+            JOptionPane.showMessageDialog(null, "Error al conectar cliente:\n\t"+err.getMessage());
         } catch (ForbiddenActionException err) {
-            System.out.println("Accion no permitida:\n\t"+err.getMessage());
+            JOptionPane.showMessageDialog(null, "Accion no permitida:\n\t"+err.getMessage());
             return;
         }
         
