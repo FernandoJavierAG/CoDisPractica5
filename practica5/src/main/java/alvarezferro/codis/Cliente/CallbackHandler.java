@@ -61,8 +61,10 @@ public class CallbackHandler extends UnicastRemoteObject implements CallbackHand
         }
 
         Cliente.removeAmigo(usuario);
-        ventanaPrincipal.removeAmigoEnLinea(usuario);
-        ventanaPrincipal.disponerChats();
+        if(ventanaPrincipal != null) {
+            ventanaPrincipal.removeAmigoEnLinea(usuario);
+            ventanaPrincipal.disponerChats();
+        }
     }
 
     // Permite al servidor notificar la entrada de una solicitud de amistad de otro usuario.

@@ -78,6 +78,11 @@ public class amistadDAO {
             if("23503".equals(err.getSQLState()))
                 throw new ForbiddenActionException("No existe el usuario indicado");
 
+            // Violación de unicidad. No queremos que se pueda deducir si una solicitud ha sido rechazada o no.
+            // asi que en caso de que se envíe una duplicada lo damos por bueno.
+            if("23505".equals(err.getSQLState()))
+                return;
+
             throw new ServerException("No se pudo realizar el registro. Vuelva a intentarlo más tarde.");
                 
         }finally{

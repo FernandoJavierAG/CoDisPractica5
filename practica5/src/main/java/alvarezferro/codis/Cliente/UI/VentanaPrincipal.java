@@ -186,7 +186,6 @@ public class VentanaPrincipal extends JFrame {
         ultimosConectados.add(amigo);
         if(ultimosConectados.size()>5)
             ultimosConectados.remove(0);
-        disponerChats();
         
     }
 
@@ -275,10 +274,6 @@ public class VentanaPrincipal extends JFrame {
         add(botonEliminarAmistad,c);
         c.gridx = anchoVentana+1;
         add(botonCerrarSesion,c);
-
-        JPanel panelDefinitivo = new JPanel(new BorderLayout());
-        panelDefinitivo.add(getContentPane());
-        setContentPane(panelDefinitivo);
 
         pack();
     }

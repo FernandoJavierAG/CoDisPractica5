@@ -44,6 +44,12 @@ public class Servidor {
 
         objetoServidor = publishServerObject();
 
+        if(fbdd == null || objetoServidor == null) {
+            System.out.println("Error critico en la creación del servidor, saliendo...");
+            freeResources();
+            return;
+        }
+
         awaitShutdown();
 
         freeResources();

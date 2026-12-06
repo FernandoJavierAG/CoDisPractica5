@@ -65,7 +65,7 @@ public class InicioSesion extends JDialog {
         c.gridy = 2;
         botonConfirmacion.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                if(!campoUsuario.getText().isBlank() && (new String(campoContrasena.getPassword())).isBlank())
+                if(!campoUsuario.getText().isBlank() && !(new String(campoContrasena.getPassword())).isBlank())
                     conectarUsuario(campoUsuario.getText(), new String(campoContrasena.getPassword()));
             }
         });
