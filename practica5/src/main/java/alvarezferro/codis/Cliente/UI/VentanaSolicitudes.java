@@ -186,6 +186,11 @@ public class VentanaSolicitudes extends JFrame {
     }
 
     private void enviarSolicitud() {
+        if(campoUsuario.getText().equals(Cliente.getUsuario())) {
+            JOptionPane.showMessageDialog(null,
+                "No puedes hacerte amigo de ti mismo!");
+            return;
+        }
         try {
             servidor.enviarSolicitudAmistad(Cliente.getUsuario(),Cliente.getToken(),campoUsuario.getText());
             JOptionPane.showMessageDialog(null,
