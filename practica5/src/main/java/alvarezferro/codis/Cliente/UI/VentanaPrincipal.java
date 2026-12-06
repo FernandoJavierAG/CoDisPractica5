@@ -120,14 +120,6 @@ public class VentanaPrincipal extends JFrame {
         setVisible(true);
     }
 
-    public void notificarCierreSesion(String amigo) {
-        System.out.println(amigo+"ha cerrado sesión.");
-    }
-
-    public void mostrarMensaje(String remitente, String mensaje) {
-        System.out.println("["+remitente+"] : "+mensaje);
-    }
-
     private void iniciarChat(String interlocutor) {
         try {
             if(chatsAbiertos.get(interlocutor) == null) {
@@ -144,7 +136,8 @@ public class VentanaPrincipal extends JFrame {
                 }
             }
         } catch (RemoteException  err) {
-            System.out.println("Error al iniciar un chat con "+interlocutor+".\n\t"+err.getMessage());
+            JOptionPane.showMessageDialog(null, 
+                "Error al iniciar un chat con "+interlocutor+".\n\t"+err.getMessage());
             return;
         }
     }
