@@ -102,6 +102,8 @@ public class CallbackHandler extends UnicastRemoteObject implements CallbackHand
 
         Cliente.eliminarAmistad(exAmigo);
         ventanaPrincipal.removeAmigoEnLinea(exAmigo);
+        ventanaPrincipal.descartarContenidoChat(exAmigo);
+        Cliente.getChatLog(exAmigo);
         ventanaPrincipal.disponerChats();
     }
 

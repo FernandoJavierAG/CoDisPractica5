@@ -44,8 +44,10 @@ public class VentanaEliminacion extends JFrame {
         listaAmigos.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 ModeloListaSolicitudes m = (ModeloListaSolicitudes) listaAmigos.getModel();
-                mensajeInformativo.setText("¿Quieres romper tu amistad con "+m.getElementAt(listaAmigos.getSelectedIndex())+"?");
-                botonEliminar.setEnabled(true);
+                if(listaAmigos.getSelectedIndex() != -1) {
+                    mensajeInformativo.setText("¿Quieres romper tu amistad con "+m.getElementAt(listaAmigos.getSelectedIndex())+"?");
+                    botonEliminar.setEnabled(true);
+                }
             }
         });
         cargarListaAmigos();
@@ -66,6 +68,7 @@ public class VentanaEliminacion extends JFrame {
                 eliminarAmistad();
             }
         });
+        botonEliminar.setEnabled(false);
         panelEliminacion.add(botonEliminar);
         add(panelEliminacion);
 

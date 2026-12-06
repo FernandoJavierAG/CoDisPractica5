@@ -183,6 +183,8 @@ public class VentanaPrincipal extends JFrame {
                 }
             });
         amigosEnLinea.add(botonInicioChat);
+        if(ultimosConectados.contains(amigo))
+            ultimosConectados.remove(amigo);
         ultimosConectados.add(amigo);
         if(ultimosConectados.size()>5)
             ultimosConectados.remove(0);
@@ -196,6 +198,8 @@ public class VentanaPrincipal extends JFrame {
         for(JColoredButton botonInicioChat : amigosEnLinea) {
             if(botonInicioChat.getText().equals(amigo)){
                 eliminados.add(botonInicioChat);
+                if(ultimosDesconectados.contains(amigo))
+                    ultimosDesconectados.remove(amigo);
                 ultimosDesconectados.add(amigo);
                 if(ultimosDesconectados.size()>5)
                     ultimosDesconectados.remove(0);
@@ -206,6 +210,10 @@ public class VentanaPrincipal extends JFrame {
 
     public void almacenarContenidoChat(String amigo, StyledDocument contenido) {
         contenidoChatsAbiertos.put(amigo,contenido);
+    }
+
+    public void descartarContenidoChat(String amigo) {
+        contenidoChatsAbiertos.remove(amigo);
     }
 
     public void disponerChats() {
@@ -279,15 +287,25 @@ public class VentanaPrincipal extends JFrame {
     }
 
     public void cerrarSesion() {
-        try {
-            servidor.cerrarSesion(Cliente.getUsuario(), Cliente.getToken());
-            System.exit(0);
-        } catch(RemoteException | ServerException err){
-            JOptionPane.showMessageDialog(null,
-                "Fallo al comunicarse con el servidor:\n\t"+err.getMessage());
-        } catch(AuthException err) {
-            JOptionPane.showMessageDialog(null,
-                "Error de autenticación:\n\t"+err.getMessage());
+        boolean falloYaMostrado = false;
+        for(int i=0;i<5;i++) {
+            try {
+                servidor.cerrarSesion(Cliente.getUsuario(), Cliente.getToken());
+                System.exit(0);
+            } catch(RemoteException | ServerException err){
+                if(!falloYaMostrado)
+                    JOptionPane.showMessageDialog(null,
+                        "Fallo al comunicarse con el servidor:\n\t"+err.getMessage());
+                falloYaMostrado = true;
+            } catch(AuthException err) {
+                if(!falloYaMostrado)
+                    JOptionPane.showMessageDialog(null,
+                        "Error de autenticación:\n\t"+err.getMessage());
+                falloYaMostrado = true;
+            }
         }
+        JOptionPane.showMessageDialog(null,
+            "Parece que no se pudo alcanzar al servidor. Saliendo sin cerrar sesión...");
+        System.exit(0);
     }
 }
