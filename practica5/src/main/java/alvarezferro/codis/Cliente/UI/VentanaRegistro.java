@@ -73,6 +73,8 @@ public class VentanaRegistro extends JDialog {
         c.gridy = 3;
         botonConfirmacion.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
+                if(campoUsuario.getText().isBlank() || (new String(campoContrasena.getPassword())).isBlank()) 
+                    return;
                 String contrasena = new String(campoContrasena.getPassword());
                 String contrasenaRepetida = new String(campoRepetirContrasena.getPassword());
                 if(contrasena.equals(contrasenaRepetida))

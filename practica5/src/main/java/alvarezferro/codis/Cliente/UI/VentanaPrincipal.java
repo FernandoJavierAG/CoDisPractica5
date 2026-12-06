@@ -276,6 +276,10 @@ public class VentanaPrincipal extends JFrame {
         c.gridx = anchoVentana+1;
         add(botonCerrarSesion,c);
 
+        JPanel panelDefinitivo = new JPanel(new BorderLayout());
+        panelDefinitivo.add(getContentPane());
+        setContentPane(panelDefinitivo);
+
         pack();
     }
 

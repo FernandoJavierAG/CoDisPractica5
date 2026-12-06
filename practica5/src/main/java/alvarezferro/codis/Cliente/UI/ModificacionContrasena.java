@@ -62,6 +62,8 @@ public class ModificacionContrasena extends JDialog {
         c.gridy = 2;
         botonConfirmacion.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
+                if((new String(campoNuevaContrasena.getPassword())).isBlank())
+                    return;
                 String contrasenaAntigua = new String(campoContrasenaAntigua.getPassword());
                 String nuevaContrasena = new String(campoNuevaContrasena.getPassword());
                 if(!contrasenaAntigua.equals(nuevaContrasena))

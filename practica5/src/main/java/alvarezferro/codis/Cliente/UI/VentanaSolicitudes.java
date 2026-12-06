@@ -122,7 +122,8 @@ public class VentanaSolicitudes extends JFrame {
         botonEnviar = new JButton("Enviar");
         botonEnviar.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                enviarSolicitud();
+                if(!campoUsuario.getText().isBlank())
+                    enviarSolicitud();
             }
         });
         botonEnviar.setAlignmentX(Component.CENTER_ALIGNMENT);
